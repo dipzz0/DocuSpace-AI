@@ -1,6 +1,6 @@
 # DocuSpace AI
 
-**A Dual-Mode, Zero-Trust Multimodal Enterprise RAG & Document Workspace** built with **LangGraph**, **Qdrant**, **BGE-M3**, **BGE-Reranker-v2-M3**, **SmolVLM-500M**, **DeBERTa-v3**, and **Qwen3-8B (4-bit)** — wrapped in a minimalist dark SaaS interface and a one-click Google Colab Control Panel.
+**A Dual-Mode, Multimodal Enterprise RAG & Document Workspace** built with **LangGraph**, **Qdrant**, **BGE-M3**, **BGE-Reranker-v2-M3**, **SmolVLM-500M**, **DeBERTa-v3**, and **Qwen3-8B (4-bit)** — wrapped in a minimalist dark SaaS interface and a one-click Google Colab Control Panel.
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/dipzz0/DocuSpace-AI/blob/main/DocuSpace_AI_Colab.ipynb)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
@@ -40,7 +40,7 @@
 - **Full-Document & Multi-Table Awareness:** Detects document sections and Markdown tables during ingestion (`Document Overview` index) and uses sequential whole-document sampling (`get_overview_chunks`) for summaries, topic lists, and table-counting queries so middle pages are never skipped.
 - **Multimodal Document & Image Understanding:** Parses PDFs (`Docling` + `RapidOCR`), ordered Word `.docx` (paragraphs, tables, textboxes, embedded images), PowerPoint `.pptx`, Excel/CSV spreadsheets, HTML, source code, and standalone images (`SmolVLM-500M` + `RapidOCR`).
 - **Original File Preview + Full File Lifecycle:** View original uploaded images, PDFs, Word docs, slides, spreadsheets, and code directly inside the modal (`Original` | `AI Text` tabs), plus soft-delete to **Recently Deleted** (`View`, `Download`, `Rename`, `Recover`, `Delete Forever`, `Delete All`) with in-app confirmation prompts.
-- **Zero-Trust Security Layer:** Microsoft Presidio + regex PII redaction, DeBERTa-v3 + heuristic Prompt Injection Guard, RBAC & multi-tenant pre-filtering, and `<untrusted_context>` isolation.
+- **Enterprise Security Layer:** Microsoft Presidio + regex PII redaction, DeBERTa-v3 + heuristic Prompt Injection Guard, RBAC & multi-tenant pre-filtering, and `<untrusted_context>` isolation.
 
 ---
 
