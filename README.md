@@ -14,20 +14,20 @@
 ## 📋 Table of Contents
 
 | No. | Section | What You'll Learn | Quick Jump |
-| :-: | :--- | :--- | :---: |
-| 1 | ✨ **Project Overview** | Core capabilities, dual-mode design, and key highlights | [Go ↗](#-project-overview) |
-| 2 | ⚙️ **How It Works (Flow Diagrams)** | Multimodal ingestion pipeline & CRAG query lifecycle | [Go ↗](#-how-it-works-flow-diagrams) |
-| 3 | 🧠 **AI Models & Hardware Placement** | Complete breakdown of all models, precision & GPU/CPU allocation | [Go ↗](#-ai-models--hardware-placement) |
-| 4 | 🛠️ **Complete Tech Stack** | Frameworks, parsers, search engines, security & frontend libraries | [Go ↗](#-complete-tech-stack) |
-| 5 | 🚀 **Quick Start (Google Colab)** | Zero-token one-click setup on free Colab T4 GPU | [Go ↗](#-quick-start-google-colab) |
-| 6 | 🎛️ **Colab Control Panel Buttons** | Guide to all interactive launcher, update & recovery controls | [Go ↗](#-colab-control-panel-buttons) |
-| 7 | 🖥️ **DocuSpace AI Interface & Features** | Complete guide to chat modes, viewer, bulk select & Recently Deleted | [Go ↗](#-docuspace-ai-interface--features) |
-| 8 | 🛡️ **Security, Privacy & Guardrails** | 5-layer defense-in-depth, PII redaction & anti-hallucination gates | [Go ↗](#-security-privacy--guardrails) |
-| 9 | 📁 **Project Structure** | Repository directory layout and module responsibilities | [Go ↗](#-project-structure) |
-| 10 | ⚡ **Configuration & Tuning** | Customizable `RAG_*` environment variables | [Go ↗](#-configuration--tuning) |
-| 11 | 🧪 **Running Tests** | Automated unit, ingestion, security & API test suite | [Go ↗](#-running-tests) |
-| 12 | 🔧 **Troubleshooting & FAQ** | Common Colab GPU, lock, cache, and upload fixes | [Go ↗](#-troubleshooting--faq) |
-| 13 | 📜 **License** | Open-source MIT license | [Go ↗](#-license) |
+| :---: | :---: | :---: | :---: |
+| 1 | **Project Overview** | Core capabilities, dual-mode design, and key highlights | [Go ↗](#-project-overview) |
+| 2 | **How It Works (Flow Diagrams)** | Multimodal ingestion pipeline & CRAG query lifecycle | [Go ↗](#-how-it-works-flow-diagrams) |
+| 3 | **AI Models & Hardware Placement** | Complete breakdown of all models, precision & GPU/CPU allocation | [Go ↗](#-ai-models--hardware-placement) |
+| 4 | **Complete Tech Stack** | Frameworks, parsers, search engines, security & frontend libraries | [Go ↗](#-complete-tech-stack) |
+| 5 | **Quick Start (Google Colab)** | Zero-token one-click setup on free Colab T4 GPU | [Go ↗](#-quick-start-google-colab) |
+| 6 | **Colab Control Panel Buttons** | Guide to all interactive launcher, update & recovery controls | [Go ↗](#-colab-control-panel-buttons) |
+| 7 | **DocuSpace AI Interface & Features** | Complete guide to chat modes, viewer, bulk select & Recently Deleted | [Go ↗](#-docuspace-ai-interface--features) |
+| 8 | **Security, Privacy & Guardrails** | 5-layer defense-in-depth, PII redaction & anti-hallucination gates | [Go ↗](#-security-privacy--guardrails) |
+| 9 | **Project Structure** | Repository directory layout and module responsibilities | [Go ↗](#-project-structure) |
+| 10 | **Configuration & Tuning** | Customizable `RAG_*` environment variables | [Go ↗](#-configuration--tuning) |
+| 11 | **Running Tests** | Automated unit, ingestion, security & API test suite | [Go ↗](#-running-tests) |
+| 12 | **Troubleshooting & FAQ** | Common Colab GPU, lock, cache, and upload fixes | [Go ↗](#-troubleshooting--faq) |
+| 13 | **License** | Open-source MIT license | [Go ↗](#-license) |
 
 ---
 
@@ -76,12 +76,12 @@ stateDiagram-v2
 
 ---
 
-## 🧠 AI Models & Hardware Placement
+## 🤖 AI Models & Hardware Placement
 
 DocuSpace AI is engineered to fit comfortably inside a single **16 GB T4 GPU** (~7.3–9.5 GB VRAM allocated) by offloading non-generation security/layout models to CPU and moving the Vision model on-demand:
 
 | Component | Model ID | Precision / Runtime | Device | Purpose |
-| :--- | :--- | :--- | :--- | :--- |
+| :---: | :---: | :---: | :---: | :---: |
 | **Chat & RAG LLM** | `unsloth/Qwen3-8B-unsloth-bnb-4bit` | 4-bit NF4 + FP16 compute (`sdpa`) | **GPU** | Streaming answers, query rewriting, grounded RAG synthesis |
 | **Dense Embeddings** | `BAAI/bge-m3` | FP16 (1024-dim vectors) | **GPU** | Semantic similarity retrieval in Qdrant |
 | **Cross-Encoder Reranker** | `BAAI/bge-reranker-v2-m3` | FP16 (sigmoid scoring) | **GPU** | Deep query-chunk relevance re-scoring & hallucination gating |
@@ -95,7 +95,7 @@ DocuSpace AI is engineered to fit comfortably inside a single **16 GB T4 GPU** (
 ## 🛠️ Complete Tech Stack
 
 | Layer | Technologies |
-| :--- | :--- |
+| :---: | :---: |
 | **API & Streaming Server** | `FastAPI`, `Uvicorn`, `Pydantic`, Async `asyncio.Queue` SSE Token Coalescer |
 | **Workflow & State** | `LangGraph` (`StateGraph` 10-node CRAG graph), `SessionStore` (cached JSON) |
 | **Vector & Lexical Search** | `Qdrant` (local persistent COSINE index), `rank-bm25` (`BM25Okapi`), Reciprocal Rank Fusion |
@@ -110,37 +110,25 @@ DocuSpace AI is engineered to fit comfortably inside a single **16 GB T4 GPU** (
 
 ## 🚀 Quick Start (Google Colab)
 
-You can run **DocuSpace AI** completely free on Google Colab (**T4 GPU**) in one click — no external API keys required.
+You can run **DocuSpace AI** completely free on Google Colab (**T4 GPU**) in two simple steps — no external API keys, tokens, or manual terminal setup required.
 
-### 📓 Option A: Open Notebook Directly
-1. Click the badge at the top: [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/dipzz0/DocuSpace-AI/blob/main/DocuSpace_AI_Colab.ipynb)
-2. Go to **Runtime -> Change runtime type -> T4 GPU**.
-3. Run **Step 1** (complete standalone setup — click **Show code** anytime to view the full codebase) and then run **Step 2** to open the **Colab Control Panel**.
+### 📓 Option A: One-Click Self-Contained Colab Notebook (Recommended)
+1. Click to open directly in Colab: [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/dipzz0/DocuSpace-AI/blob/main/DocuSpace_AI_Colab.ipynb)
+2. Switch runtime to GPU: **Runtime -> Change runtime type -> T4 GPU**.
+3. Run **Step 1 (`📦 One-Click Workspace Setup & Complete Source Code`)** — writes the complete standalone codebase locally, mounts Google Drive, installs packages, and caches open-source models *(click **Show code** anytime to read the full source code)*.
+4. Run **Step 2 (`🚀 Launch DocuSpace AI Control Panel`)** — opens the interactive 5-button dashboard with the clickable **`Open DocuSpace AI UI`** link.
 
-### ⚡ Option B: Paste One-Click Launcher into Any Colab Cell
+### ⚡ Option B: Git Clone Launch (Colab or Local Python)
+If you prefer syncing future repository commits via **`Refresh & Update`** or running locally on your own Linux/GPU machine:
 
-```python
-import subprocess, sys
-from pathlib import Path
-
-repo_url = "https://github.com/dipzz0/DocuSpace-AI.git"
-repo = Path("/content/DocuSpace_AI_repo")
-
-if (repo / ".git").exists():
-    subprocess.run(["git", "-C", str(repo), "remote", "set-url", "origin", repo_url], check=True)
-    subprocess.run(["git", "-C", str(repo), "pull", "--ff-only"], check=True)
-else:
-    subprocess.run(["git", "clone", repo_url, str(repo)], check=True)
-
-if str(repo) not in sys.path:
-    sys.path.insert(0, str(repo))
-
-import importlib, colab_dashboard
-importlib.reload(colab_dashboard)
-colab_dashboard.show_dashboard()
+```bash
+git clone https://github.com/dipzz0/DocuSpace-AI.git
+cd DocuSpace-AI
+pip install -r requirements.txt
+uvicorn app.server:app --host 0.0.0.0 --port 8000
 ```
 
-> **Note:** On a brand-new Colab runtime, clicking **Launch / Start** installs dependencies and caches the open-source models into `/content/hf_cache` once (~3–4 min). Subsequent launches within the session load strictly from local cache without Hugging Face network requests. Your uploaded files, Qdrant database, BM25 index, and chats persist in Google Drive (`MyDrive/DocuSpace_AI`).
+> **Persistence & Cache Note:** Initial Colab model caching downloads weights once into `/content/hf_cache` (~3–4 min). Subsequent restarts inside the runtime boot directly from local cache with zero Hugging Face network fetches, while uploaded documents, Qdrant vectors, BM25 indexes, and chat sessions remain saved in Google Drive (`MyDrive/DocuSpace_AI`).
 
 ---
 
@@ -149,7 +137,7 @@ colab_dashboard.show_dashboard()
 Running `colab_dashboard.show_dashboard()` displays an interactive widget dashboard right inside Colab without blocking the cell:
 
 | Control Button | Action | When to Use |
-| :--- | :--- | :--- |
+| :---: | :---: | :---: |
 | **Launch / Start** | Mounts Google Drive, ensures packages & model cache, stops stale processes, starts `uvicorn` in background, and displays the clickable **`Open DocuSpace AI UI`** link. | Starting your workspace in a fresh or stopped session. |
 | **Refresh & Update** | Pulls latest commits from GitHub. Hot-reloads if only UI changed; restarts backend cleanly if Python code changed. Your open UI tab auto-refreshes when focused. | Getting the latest UI/backend updates cleanly. |
 | **Fix GPU & Locks** | Kills zombie port `8000` / GPU processes, clears stale `qdrant_db/.lock`, checks `nvidia-smi` free VRAM, verifies cache, and restarts cleanly. | Fixing CUDA OOM errors or locked database states in 1 click. |
@@ -171,7 +159,7 @@ Running `colab_dashboard.show_dashboard()` displays an interactive widget dashbo
 Every sidebar section supports full management with clean in-app confirmation modals before any deletion:
 
 | Section | Single-Item Actions | Bulk & Safety Controls |
-| :--- | :--- | :--- |
+| :---: | :---: | :---: |
 | **Chats** | Open, **Rename**, **Delete** (with confirmation) | **Select** (multi-checkbox), **All**, **Delete (N)**, **Delete All** |
 | **Files** | **View** (Original + AI Text), **Download**, **Rename**, **Delete** (soft-delete), **Select for chat** | **Select** (multi-checkbox), **All**, **Delete (N)**, **Delete All** |
 | **Recently Deleted** | **View** (Original + AI Text), **Download**, **Rename**, **Recover** (restores to Qdrant + BM25), **Delete Forever** | Collapsible count badge, **Select**, **All**, **Recover (N)**, **Delete (N)**, **Delete All** |
@@ -231,7 +219,7 @@ DocuSpace-AI/
 All parameters in [app/config.py](app/config.py) can be overridden via environment variables:
 
 | Environment Variable | Default | Description |
-| :--- | :--- | :--- |
+| :---: | :---: | :---: |
 | `RAG_BASE_DIR` | Drive / `./rag_workspace` | Directory storing `docs/`, `qdrant_db/`, `bm25_index/`, `chats/`, `logs/` |
 | `RAG_LLM_MODEL` | `unsloth/Qwen3-8B-unsloth-bnb-4bit` | Hugging Face 4-bit causal LLM ID |
 | `RAG_EMBED_MODEL` | `BAAI/bge-m3` | Dense embedding model ID |
