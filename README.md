@@ -533,4 +533,4 @@ Or click **`Run Tests`** directly inside the Colab Control Panel.
 
 ## 📜 License
 
-This project is released under the [MIT License](LICENSE).
+This project is released under the [MIT License](LICENSE) — Copyright © 2026 **dipzz0**.
