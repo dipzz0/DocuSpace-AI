@@ -1,0 +1,23 @@
+# Runtime user data & vector indices
+docs/
+qdrant_db/
+bm25_index/
+chats/
+logs/
+models/
+rag_workspace/
+
+# Python caches & test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.log
+
+# Local secrets & environment files
+.env
+.env.*
+
+# OS / archive clutter
+.DS_Store
+Thumbs.db
+*.zip

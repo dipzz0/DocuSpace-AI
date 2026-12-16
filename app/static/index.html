@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocuSpace AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/styles/github-dark.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/highlight.min.js"></script>
+  <style>
+    :root {
+      --bg-main: #212121;
+      --bg-sidebar: #171717;
+      --bg-elevated: #2f2f2f;
+      --text-primary: #ececec;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg-main);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      height: 100dvh;
+      overflow: hidden;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 999px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+
+    .prose-chat p { margin: 0.55rem 0; line-height: 1.7; }
+    .prose-chat p:first-child { margin-top: 0; }
+    .prose-chat ul { list-style-type: disc; margin: 0.55rem 0 0.55rem 1.5rem; padding-left: 0.25rem; }
+    .prose-chat ol { list-style-type: decimal; margin: 0.55rem 0 0.55rem 1.5rem; padding-left: 0.25rem; }
+    .prose-chat ul ul { list-style-type: circle; margin-top: 0.25rem; margin-bottom: 0.25rem; }
+    .prose-chat li { margin: 0.25rem 0; line-height: 1.65; }
+    .prose-chat li::marker { color: #a3a3a3; }
+    .prose-chat h1, .prose-chat h2, .prose-chat h3 {
+      margin: 1rem 0 0.45rem; font-weight: 600; color: #fff;
+    }
+    .prose-chat pre {
+      position: relative;
+      background: #0d0d0d;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      margin: 0.75rem 0;
+      font-size: 0.85rem;
+    }
+    .prose-chat code:not(pre code) {
+      background: rgba(255,255,255,0.1);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.85em;
+    }
+    .prose-chat table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 0.8rem 0;
+      font-size: 0.88rem;
+    }
+    .prose-chat th, .prose-chat td {
+      border: 1px solid rgba(255,255,255,0.14);
+      padding: 7px 11px;
+      text-align: left;
+    }
+    .prose-chat th { background: rgba(255,255,255,0.05); }
+    .citation-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(16, 163, 127, 0.18);
+      color: #34d399;
+      border: 1px solid rgba(16, 163, 127, 0.4);
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0 6px;
+      margin: 0 2px;
+      cursor: pointer;
+      vertical-align: super;
+      transition: all 0.15s ease;
+    }
+    .citation-chip:hover {
+      background: rgba(16, 163, 127, 0.35);
+    }
+    .typing-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: #a3a3a3;
+      display: inline-block; animation: bounce 1.2s infinite ease-in-out;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body class="flex h-[100dvh] w-screen overflow-hidden relative">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" onclick="closeMobileSidebar()" class="hidden fixed inset-0 z-30 bg-black/60 md:hidden"></div>
+
+  <!-- LEFT SIDEBAR -->
+  <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-40 w-72 bg-[#171717] border-r border-white/[0.08] flex flex-col shrink-0 transform -translate-x-full md:translate-x-0 transition-transform duration-200">
+    <!-- Top Actions -->
+    <div class="p-3 flex items-center gap-2 border-b border-white/[0.08]">
+      <button onclick="createNewChat()" class="flex-1 flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-sm font-medium text-neutral-100 transition">
+        <svg class="w-4 h-4 text-neutral-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        <span>New chat</span>
+      </button>
+      <button onclick="openUploadModal()" title="Upload files" class="p-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-neutral-300 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+      </button>
+      <button onclick="closeMobileSidebar()" class="md:hidden p-2 rounded-lg hover:bg-white/10 text-neutral-400">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Scrollable Chats + Files -->
+    <div class="flex-1 overflow-y-auto px-2.5 py-3 space-y-5">
+      <!-- Chats Section -->
+      <div>
+        <div class="px-2 pb-1.5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-medium uppercase tracking-wider text-neutral-500">Chats</span>
+          <div id="sessionHeaderActions" class="flex items-center gap-2">
+            <button id="sessionSelectBtn" onclick="toggleSessionSelectMode()" class="hidden text-[11px] text-neutral-400 hover:text-white font-medium transition">Select</button>
+            <button id="sessionDeleteAllBtn" onclick="deleteAllSessions()" class="hidden text-[11px] text-rose-400 hover:text-rose-300 font-medium transition">Delete All</button>
+          </div>
+        </div>
+        <div id="sessionBulkBar" class="hidden mx-1 mb-1.5 px-2 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 flex items-center justify-between gap-1.5 text-[11px]">
+          <label class="flex items-center gap-1.5 text-neutral-300 cursor-pointer">
+            <input id="sessionSelectAllChk" type="checkbox" onchange="toggleAllSessionsChecked(this.checked)" class="accent-emerald-500 rounded" />
+            <span>All</span>
+          </label>
+          <div class="flex items-center gap-1.5">
+            <button id="sessionDeleteSelectedBtn" onclick="deleteSelectedSessions()" class="px-2 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 font-medium disabled:opacity-40 transition">Delete (0)</button>
+            <button onclick="toggleSessionSelectMode(false)" class="px-1.5 py-0.5 rounded bg-white/[0.06] hover:bg-white/15 text-neutral-300 transition">Done</button>
+          </div>
+        </div>
+        <div id="sessionList" class="space-y-0.5"></div>
+      </div>
+
+      <!-- Separate Uploaded Files Section -->
+      <div class="pt-3 border-t border-white/[0.08]">
+        <div class="px-2 pb-1.5 flex items-center justify-between gap-1.5">
+          <span class="text-[11px] font-medium uppercase tracking-wider text-neutral-500">Files</span>
+          <div class="flex items-center gap-2">
+            <button id="fileSelectBtn" onclick="toggleFileSelectMode()" class="hidden text-[11px] text-neutral-400 hover:text-white font-medium transition">Select</button>
+            <button id="fileDeleteAllBtn" onclick="deleteAllActiveFiles()" class="hidden text-[11px] text-rose-400 hover:text-rose-300 font-medium transition">Delete All</button>
+            <button onclick="openUploadModal()" class="text-[11px] text-emerald-400 hover:text-emerald-300 font-medium">+ Add</button>
+          </div>
+        </div>
+        <div id="fileBulkBar" class="hidden mx-1 mb-1.5 px-2 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 flex items-center justify-between gap-1.5 text-[11px]">
+          <label class="flex items-center gap-1.5 text-neutral-300 cursor-pointer">
+            <input id="fileSelectAllChk" type="checkbox" onchange="toggleAllFilesChecked(this.checked)" class="accent-emerald-500 rounded" />
+            <span>All</span>
+          </label>
+          <div class="flex items-center gap-1.5">
+            <button id="fileDeleteSelectedBtn" onclick="deleteSelectedFiles()" class="px-2 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 font-medium disabled:opacity-40 transition">Delete (0)</button>
+            <button onclick="toggleFileSelectMode(false)" class="px-1.5 py-0.5 rounded bg-white/[0.06] hover:bg-white/15 text-neutral-300 transition">Done</button>
+          </div>
+        </div>
+        <div id="sidebarUploadBanner" class="hidden mx-1 mb-2 px-2.5 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-[11px] text-emerald-300 flex items-center gap-2">
+          <span class="w-3 h-3 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin shrink-0"></span>
+          <span id="sidebarUploadText" class="truncate">Uploading...</span>
+        </div>
+        <div id="docList" class="space-y-1"></div>
+      </div>
+
+      <!-- Recently Deleted Section -->
+      <div id="trashSection" class="pt-3 border-t border-white/[0.08]">
+        <div class="px-2 pb-1.5 flex items-center justify-between gap-1.5">
+          <button onclick="toggleTrashSection()" class="flex items-center gap-1.5 text-left group min-w-0">
+            <svg class="w-3.5 h-3.5 text-neutral-500 group-hover:text-neutral-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+            <span class="text-[11px] font-medium uppercase tracking-wider text-neutral-500 group-hover:text-neutral-300 truncate transition">Recently Deleted</span>
+            <span id="trashCountBadge" class="px-1.5 py-0.2 rounded-full bg-white/[0.06] text-[10px] text-neutral-400 shrink-0">0</span>
+            <svg id="trashChevron" class="w-3.5 h-3.5 text-neutral-500 transition-transform duration-150 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="trashSelectBtn" onclick="event.stopPropagation(); toggleTrashSelectMode()" class="hidden text-[11px] text-neutral-400 hover:text-white font-medium transition">Select</button>
+            <button id="trashDeleteAllBtn" onclick="event.stopPropagation(); emptyTrash()" class="hidden text-[11px] text-rose-400 hover:text-rose-300 font-medium transition">Delete All</button>
+          </div>
+        </div>
+        <div id="trashBulkBar" class="hidden mx-1 mb-1.5 px-2 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 flex items-center justify-between gap-1 text-[11px]">
+          <label class="flex items-center gap-1 text-neutral-300 cursor-pointer shrink-0">
+            <input id="trashSelectAllChk" type="checkbox" onchange="toggleAllTrashChecked(this.checked)" class="accent-emerald-500 rounded" />
+            <span>All</span>
+          </label>
+          <div class="flex items-center gap-1 flex-wrap justify-end">
+            <button id="trashRecoverSelectedBtn" onclick="recoverSelectedTrash()" class="px-1.5 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 font-medium disabled:opacity-40 transition">Recover (0)</button>
+            <button id="trashDeleteSelectedBtn" onclick="deleteSelectedTrash()" class="px-1.5 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 font-medium disabled:opacity-40 transition">Delete (0)</button>
+            <button onclick="toggleTrashSelectMode(false)" class="px-1.5 py-0.5 rounded bg-white/[0.06] hover:bg-white/15 text-neutral-300 transition">Done</button>
+          </div>
+        </div>
+        <div id="trashList" class="hidden space-y-1 mt-1"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 flex flex-col min-w-0 relative bg-[#212121]">
+    <!-- Minimal SaaS Top Bar -->
+    <header class="h-14 px-3 sm:px-5 border-b border-white/[0.06] flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-2.5">
+        <button onclick="toggleSidebar()" class="p-2 rounded-lg hover:bg-white/[0.07] text-neutral-300 transition" title="Toggle sidebar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <span class="font-semibold text-[15px] tracking-tight text-white">DocuSpace AI</span>
+      </div>
+      <div id="activeFileIndicator" class="hidden sm:flex items-center gap-1.5 text-xs text-neutral-400"></div>
+    </header>
+
+    <!-- Chat Messages -->
+    <div id="chatScroll" class="flex-1 overflow-y-auto px-3 sm:px-6 py-6">
+      <div id="chatContainer" class="max-w-3xl mx-auto space-y-6">
+        <div id="welcomeScreen" class="py-16 sm:py-24 text-center space-y-6 px-2">
+          <h1 class="text-2xl sm:text-3xl font-semibold text-white tracking-tight">What can I help with?</h1>
+          <p class="text-sm text-neutral-400 max-w-md mx-auto">
+            Chat freely or turn on <span class="text-emerald-400 font-medium">Chat with files</span> to ask questions directly from your uploaded documents.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl mx-auto text-left pt-2">
+            <button onclick="chatWithFiles=true; updateModeUI(); document.getElementById('promptInput').focus();" class="p-4 rounded-2xl bg-[#2a2a2a]/80 hover:bg-[#323232] border border-white/[0.08] transition">
+              <div class="text-xs font-semibold text-emerald-400 mb-1">Chat with Files</div>
+              <div class="text-xs text-neutral-300 leading-relaxed">Ask questions grounded strictly in your uploaded documents.</div>
+            </button>
+            <button onclick="chatWithFiles=false; updateModeUI(); document.getElementById('promptInput').focus();" class="p-4 rounded-2xl bg-[#2a2a2a]/80 hover:bg-[#323232] border border-white/[0.08] transition">
+              <div class="text-xs font-semibold text-neutral-200 mb-1">General Chat</div>
+              <div class="text-xs text-neutral-400 leading-relaxed">Switch to free-flowing general AI conversation.</div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom ChatGPT-Style Composer -->
+    <div class="px-3 sm:px-6 pb-4 pt-2 shrink-0">
+      <div class="max-w-3xl mx-auto relative">
+
+        <!-- Document Picker Popover (Shown when user clicks file selector pill) -->
+        <div id="docPickerPopover" class="hidden absolute bottom-full mb-2 left-2 w-72 sm:w-80 bg-[#282828] border border-white/15 rounded-2xl shadow-2xl p-3 z-30">
+          <div class="flex items-center justify-between pb-2 mb-2 border-b border-white/10">
+            <span class="text-xs font-semibold text-white">Select documents to chat with</span>
+            <button onclick="selectAllDocs()" class="text-[11px] text-emerald-400 hover:underline">Use all</button>
+          </div>
+          <div id="docPickerList" class="space-y-1 max-h-48 overflow-y-auto text-xs"></div>
+        </div>
+
+        <div class="bg-[#2f2f2f] border border-white/[0.12] rounded-3xl px-3 py-2.5 shadow-2xl">
+          <textarea
+            id="promptInput"
+            rows="1"
+            placeholder="Message DocuSpace AI..."
+            class="w-full bg-transparent text-sm text-white placeholder-neutral-400 resize-none focus:outline-none px-2 py-1 max-h-44 overflow-y-auto"
+            oninput="autoResize(this)"
+            onkeydown="handleInputKey(event)"
+          ></textarea>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 px-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <!-- '+' Upload Button -->
+              <button
+                type="button"
+                onclick="openUploadModal()"
+                title="Upload documents"
+                class="w-8 h-8 rounded-full bg-white/[0.08] hover:bg-white/[0.16] flex items-center justify-center text-neutral-200 transition"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+
+              <!-- Chat with Files Toggle -->
+              <button
+                type="button"
+                id="filesToggleBtn"
+                onclick="toggleFilesMode()"
+                class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span id="filesToggleLabel">Chat with files</span>
+              </button>
+
+              <!-- File Selector Pill (Visible when Chat with Files is ON) -->
+              <button
+                type="button"
+                id="docPickerBtn"
+                onclick="toggleDocPicker(event)"
+                class="hidden flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-neutral-200 transition max-w-[180px] sm:max-w-[240px]"
+              >
+                <span id="docPickerLabel" class="truncate">All files</span>
+                <svg class="w-3 h-3 shrink-0 text-neutral-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+            </div>
+
+            <button
+              id="sendBtn"
+              onclick="sendMessage()"
+              class="w-8 h-8 rounded-full bg-white text-black hover:bg-neutral-200 disabled:opacity-35 flex items-center justify-center transition ml-auto"
+              title="Send message"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+            </button>
+          </div>
+        </div>
+        <p class="text-[11px] text-neutral-500 text-center mt-2 select-none">DocuSpace is an AI and can make mistakes. Please double-check important information.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- RIGHT DRAWER (Clean Source Evidence Viewer) -->
+  <aside id="evidenceDrawer" class="hidden fixed md:static inset-y-0 right-0 z-40 w-full sm:w-96 bg-[#171717] border-l border-white/[0.08] flex flex-col shrink-0">
+    <div class="h-14 px-4 border-b border-white/[0.08] flex items-center justify-between">
+      <span id="drawerTitle" class="text-sm font-semibold text-white">Sources</span>
+      <button onclick="closeDrawer()" class="p-1.5 rounded-lg hover:bg-white/10 text-neutral-400">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="drawerBody" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs text-neutral-300"></div>
+  </aside>
+
+  <!-- GLOBAL DRAG & DROP OVERLAY -->
+  <div id="globalDropOverlay" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-6 pointer-events-none">
+    <div class="border-2 border-dashed border-emerald-400 bg-[#1e1e1e]/95 rounded-3xl px-10 py-12 text-center shadow-2xl max-w-sm w-full">
+      <svg class="w-10 h-10 mx-auto text-emerald-400 mb-3" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+      <div class="text-base font-semibold text-white">Drop files to upload</div>
+      <div class="text-xs text-neutral-400 mt-1">PDF, Word, PowerPoint, Excel, Images, Code, Text</div>
+    </div>
+  </div>
+
+  <!-- UPLOAD MODAL -->
+  <div id="uploadModal" onclick="if (event.target === this) closeUploadModal()" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-[#212121] border border-white/15 rounded-2xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+        <h2 class="text-base font-semibold text-white">Upload Files</h2>
+        <button onclick="closeUploadModal()" class="text-neutral-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <label id="uploadDropzone" class="block border-2 border-dashed border-white/15 hover:border-emerald-500/60 rounded-2xl p-7 text-center cursor-pointer transition bg-white/[0.02]">
+          <input id="fileInput" type="file" multiple class="hidden" onchange="handleFilesSelected(this.files)" />
+          <svg class="w-8 h-8 mx-auto text-neutral-400 mb-2" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+          <div class="text-sm font-medium text-white">Drag &amp; drop files here, or click to choose</div>
+          <div class="text-xs text-neutral-400 mt-1">PDF, Word, PowerPoint, Excel, CSV, Text, Images, Code</div>
+        </label>
+
+        <!-- Live Upload Progress Bar -->
+        <div id="uploadProgressBox" class="hidden space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span id="uploadProgressLabel" class="text-emerald-400 font-medium">Uploading...</span>
+            <div class="flex items-center gap-2.5">
+              <span id="uploadProgressPct" class="text-neutral-400">0%</span>
+              <button id="uploadCancelBtn" onclick="closeUploadModal()" class="hidden text-[11px] font-medium text-rose-400 hover:text-rose-300 transition">Cancel</button>
+            </div>
+          </div>
+          <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+            <div id="uploadProgressBar" class="h-full bg-emerald-500 transition-all duration-200" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div id="uploadStatus" class="text-xs text-neutral-300 space-y-1 max-h-36 overflow-y-auto"></div>
+
+        <div id="uploadDoneRow" class="hidden pt-1 flex justify-end">
+          <button onclick="closeUploadModal()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOCUMENT VIEWER MODAL -->
+  <div id="docViewerModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="w-full max-w-5xl max-h-[88dvh] bg-[#1e1e1e] border border-white/15 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-4 sm:px-5 py-3.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2">
+            <h2 id="viewerTitle" class="text-sm sm:text-base font-semibold text-white truncate">Document</h2>
+            <span id="viewerTrashPill" class="hidden px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-[10px] font-medium text-rose-300 shrink-0">Deleted</span>
+          </div>
+          <div id="viewerMeta" class="text-[11px] text-neutral-400 mt-0.5"></div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0 flex-wrap">
+          <div id="viewerTabs" class="flex items-center bg-white/[0.05] p-0.5 rounded-lg border border-white/10">
+            <button id="tabOriginalBtn" onclick="switchViewerTab('original')" class="px-2.5 py-1 rounded-md text-xs font-medium bg-white/15 text-white transition">Original</button>
+            <button id="tabIndexedBtn" onclick="switchViewerTab('indexed')" class="px-2.5 py-1 rounded-md text-xs font-medium text-neutral-400 hover:text-neutral-200 transition">AI Text</button>
+          </div>
+          <button id="viewerChatBtn" class="px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-xs font-medium text-emerald-300 transition">Ask AI</button>
+          <button id="viewerRecoverBtn" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-xs font-medium text-emerald-300 transition">Recover</button>
+          <button id="viewerDownloadBtn" class="px-3 py-1.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.15] text-xs font-medium text-neutral-200 transition">Download</button>
+          <button onclick="closeDocViewer()" class="p-1.5 rounded-lg hover:bg-white/10 text-neutral-400 hover:text-white text-lg leading-none">&times;</button>
+        </div>
+      </div>
+      <div id="viewerBody" class="flex-1 overflow-y-auto p-4 sm:p-5 text-sm text-neutral-200 prose-chat leading-relaxed"></div>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL -->
+  <div id="confirmModal" onclick="if (event.target === this) resolveConfirmModal(false)" style="z-index: 9999;" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-[#1f1f1f] border border-white/15 rounded-2xl shadow-2xl overflow-hidden">
+      <div class="p-5 space-y-2.5">
+        <h3 id="confirmTitle" class="text-base font-semibold text-white">Confirm Action</h3>
+        <p id="confirmMessage" class="text-xs sm:text-sm text-neutral-300 leading-relaxed"></p>
+      </div>
+      <div class="px-5 py-3.5 bg-white/[0.03] border-t border-white/10 flex items-center justify-end gap-2.5">
+        <button id="confirmCancelBtn" onclick="resolveConfirmModal(false)" class="px-4 py-2 rounded-xl bg-white/[0.07] hover:bg-white/[0.13] text-xs font-medium text-neutral-200 transition">Cancel</button>
+        <button id="confirmActionBtn" onclick="resolveConfirmModal(true)" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white transition">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastBanner" style="z-index: 9999;" class="hidden fixed bottom-5 right-5 px-4 py-2.5 rounded-xl bg-[#1f1f1f] border border-white/15 shadow-2xl text-xs font-medium text-white max-w-sm"></div>
+
+  <script>
+    let currentSessionId = null;
+    let chatWithFiles = true;
+    let isSending = false;
+    let allDocuments = [];
+    let trashedDocuments = [];
+    let trashSectionOpen = false;
+    let allSessions = [];
+    let selectedDocIds = new Set(); // empty = All files
+    let sessionSelectMode = false;
+    let checkedSessionIds = new Set();
+    let fileSelectMode = false;
+    let checkedFileIds = new Set();
+    let trashSelectMode = false;
+    let checkedTrashIds = new Set();
+    let activeUploadXhr = null;
+    let activeFileMenuId = null;
+    let viewerDocId = null;
+    let viewerData = null;
+    let viewerTab = "original";
+    let confirmResolver = null;
+    let lastCitationsMap = {};
+
+    function apiUrl(path) {
+      return new URL(path.replace(/^\/+/, ""), window.location.href).toString();
+    }
+
+    let toastTimer = null;
+    function showToast(msg, isError = false) {
+      const el = document.getElementById("toastBanner");
+      if (!el) return;
+      el.textContent = msg;
+      el.className = isError
+        ? "fixed bottom-5 right-5 px-4 py-2.5 rounded-xl bg-rose-950/95 border border-rose-500/40 shadow-2xl text-xs font-medium text-rose-200 max-w-sm"
+        : "fixed bottom-5 right-5 px-4 py-2.5 rounded-xl bg-[#1f1f1f] border border-emerald-500/35 shadow-2xl text-xs font-medium text-emerald-200 max-w-sm";
+      el.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 3200);
+    }
+
+    async function apiPost(path, bodyObj = null) {
+      const opts = { method: "POST" };
+      if (bodyObj !== null) {
+        opts.headers = { "Content-Type": "application/json" };
+        opts.body = JSON.stringify(bodyObj);
+      }
+      const res = await fetch(apiUrl(path), opts);
+      let data = {};
+      try { data = await res.json(); } catch {}
+      if (!res.ok) {
+        throw new Error(data.detail || `Request failed (${res.status})`);
+      }
+      return data;
+    }
+
+    function escapeHtml(str) {
+      return (str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function updateModeUI() {
+      const btn = document.getElementById("filesToggleBtn");
+      const pickerBtn = document.getElementById("docPickerBtn");
+      const input = document.getElementById("promptInput");
+      const indicator = document.getElementById("activeFileIndicator");
+
+      if (chatWithFiles) {
+        btn.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition bg-emerald-500/15 text-emerald-300 border-emerald-500/45";
+        pickerBtn.classList.remove("hidden");
+        input.placeholder = "Ask anything about your files...";
+      } else {
+        btn.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition bg-white/[0.04] text-neutral-400 border-white/10 hover:text-neutral-200";
+        pickerBtn.classList.add("hidden");
+        document.getElementById("docPickerPopover").classList.add("hidden");
+        input.placeholder = "Message DocuSpace AI...";
+      }
+      updateDocPickerLabel();
+      if (indicator) indicator.textContent = "";
+    }
+
+    function toggleFilesMode() {
+      chatWithFiles = !chatWithFiles;
+      updateModeUI();
+    }
+
+    function toggleSidebar() {
+      const sb = document.getElementById("sidebar");
+      const bd = document.getElementById("sidebarBackdrop");
+      if (window.innerWidth < 768) {
+        const isClosed = sb.classList.contains("-translate-x-full");
+        sb.classList.toggle("-translate-x-full", !isClosed);
+        bd.classList.toggle("hidden", !isClosed);
+      } else {
+        sb.classList.toggle("hidden");
+      }
+    }
+
+    function closeMobileSidebar() {
+      if (window.innerWidth < 768) {
+        document.getElementById("sidebar").classList.add("-translate-x-full");
+        document.getElementById("sidebarBackdrop").classList.add("hidden");
+      }
+    }
+
+    function autoResize(el) {
+      el.style.height = "auto";
+      el.style.height = Math.min(el.scrollHeight, 176) + "px";
+    }
+
+    function handleInputKey(e) {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    }
+
+    function useStarter(text, filesMode) {
+      chatWithFiles = filesMode;
+      updateModeUI();
+      const input = document.getElementById("promptInput");
+      input.value = text;
+      autoResize(input);
+      sendMessage();
+    }
+
+    function toggleDocPicker(e) {
+      e.stopPropagation();
+      document.getElementById("docPickerPopover").classList.toggle("hidden");
+    }
+
+    document.addEventListener("click", (e) => {
+      const pop = document.getElementById("docPickerPopover");
+      const btn = document.getElementById("docPickerBtn");
+      if (pop && !pop.contains(e.target) && btn && !btn.contains(e.target)) {
+        pop.classList.add("hidden");
+      }
+      if (activeFileMenuId && !e.target.closest("[data-doc-item]")) {
+        activeFileMenuId = null;
+        renderDocumentsUI();
+      }
+    });
+
+    function toggleDocSelection(docId) {
+      if (selectedDocIds.has(docId)) {
+        selectedDocIds.delete(docId);
+      } else {
+        selectedDocIds.add(docId);
+      }
+      renderDocumentsUI();
+    }
+
+    function selectAllDocs() {
+      selectedDocIds.clear();
+      renderDocumentsUI();
+    }
+
+    function toggleFileMenu(e, docId) {
+      e.stopPropagation();
+      activeFileMenuId = activeFileMenuId === docId ? null : docId;
+      renderDocumentsUI();
+    }
+
+    function updateDocPickerLabel() {
+      const lbl = document.getElementById("docPickerLabel");
+      if (!allDocuments.length) {
+        lbl.textContent = "No files";
+        return;
+      }
+      if (selectedDocIds.size === 0) {
+        lbl.textContent = `All files (${allDocuments.length})`;
+      } else if (selectedDocIds.size === 1) {
+        const onlyId = Array.from(selectedDocIds)[0];
+        const found = allDocuments.find(d => d.doc_id === onlyId);
+        lbl.textContent = found ? found.filename : "1 file";
+      } else {
+        lbl.textContent = `${selectedDocIds.size} files selected`;
+      }
+    }
+
+    function toggleTrashSection() {
+      trashSectionOpen = !trashSectionOpen;
+      renderTrashUI();
+    }
+
+    function requestConfirm({ title = "Confirm Action", message = "Are you sure?", confirmLabel = "Confirm", cancelLabel = "Cancel", danger = true }) {
+      return new Promise((resolve) => {
+        confirmResolver = resolve;
+        document.getElementById("confirmTitle").textContent = title;
+        document.getElementById("confirmMessage").textContent = message;
+        document.getElementById("confirmCancelBtn").textContent = cancelLabel;
+        const btn = document.getElementById("confirmActionBtn");
+        btn.textContent = confirmLabel;
+        btn.className = danger
+          ? "px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white transition"
+          : "px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition";
+        document.getElementById("confirmModal").classList.remove("hidden");
+      });
+    }
+
+    function resolveConfirmModal(confirmed) {
+      document.getElementById("confirmModal").classList.add("hidden");
+      if (confirmResolver) {
+        const resFn = confirmResolver;
+        confirmResolver = null;
+        resFn(Boolean(confirmed));
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (!document.getElementById("confirmModal").classList.contains("hidden")) {
+          resolveConfirmModal(false);
+        } else if (!document.getElementById("uploadModal").classList.contains("hidden")) {
+          closeUploadModal();
+        } else if (!document.getElementById("docViewerModal").classList.contains("hidden")) {
+          closeDocViewer();
+        }
+      }
+    });
+
+    function toggleTrashSelectMode(force) {
+      trashSelectMode = typeof force === "boolean" ? force : !trashSelectMode;
+      checkedTrashIds.clear();
+      if (trashSelectMode) {
+        trashSectionOpen = true;
+        activeFileMenuId = null;
+      }
+      renderTrashUI();
+    }
+
+    function toggleTrashChecked(docId) {
+      if (checkedTrashIds.has(docId)) checkedTrashIds.delete(docId);
+      else checkedTrashIds.add(docId);
+      renderTrashUI();
+    }
+
+    function toggleAllTrashChecked(checked) {
+      checkedTrashIds.clear();
+      if (checked) trashedDocuments.forEach(d => checkedTrashIds.add(d.doc_id));
+      renderTrashUI();
+    }
+
+    function renderTrashUI() {
+      const badge = document.getElementById("trashCountBadge");
+      const chevron = document.getElementById("trashChevron");
+      const trashList = document.getElementById("trashList");
+      const selectBtn = document.getElementById("trashSelectBtn");
+      const delAllBtn = document.getElementById("trashDeleteAllBtn");
+      const bulkBar = document.getElementById("trashBulkBar");
+      if (!badge || !chevron || !trashList) return;
+
+      const validTrashIds = new Set(trashedDocuments.map(d => d.doc_id));
+      for (const id of Array.from(checkedTrashIds)) {
+        if (!validTrashIds.has(id)) checkedTrashIds.delete(id);
+      }
+      if (!trashedDocuments.length) trashSelectMode = false;
+
+      badge.textContent = String(trashedDocuments.length);
+      chevron.style.transform = trashSectionOpen ? "rotate(180deg)" : "rotate(0deg)";
+      trashList.classList.toggle("hidden", !trashSectionOpen);
+
+      if (selectBtn) {
+        selectBtn.classList.toggle("hidden", !trashedDocuments.length);
+        selectBtn.textContent = trashSelectMode ? "Cancel" : "Select";
+      }
+      if (delAllBtn) delAllBtn.classList.toggle("hidden", !trashedDocuments.length || trashSelectMode);
+      if (bulkBar) {
+        bulkBar.classList.toggle("hidden", !trashSelectMode || !trashedDocuments.length);
+        const allChk = document.getElementById("trashSelectAllChk");
+        const recBtn = document.getElementById("trashRecoverSelectedBtn");
+        const delBtn = document.getElementById("trashDeleteSelectedBtn");
+        if (allChk) allChk.checked = trashedDocuments.length > 0 && checkedTrashIds.size === trashedDocuments.length;
+        if (recBtn) {
+          recBtn.textContent = `Recover (${checkedTrashIds.size})`;
+          recBtn.disabled = checkedTrashIds.size === 0;
+        }
+        if (delBtn) {
+          delBtn.textContent = `Delete (${checkedTrashIds.size})`;
+          delBtn.disabled = checkedTrashIds.size === 0;
+        }
+      }
+
+      const listHtml = trashedDocuments.map(d => {
+        const menuOpen = !trashSelectMode && activeFileMenuId === d.doc_id;
+        const isChecked = checkedTrashIds.has(d.doc_id);
+        const rowClick = trashSelectMode
+          ? `toggleTrashChecked('${d.doc_id}')`
+          : `toggleFileMenu(event, '${d.doc_id}')`;
+        return `
+          <div id="doc_wrap_${d.doc_id}" data-doc-item="1" class="rounded-xl transition ${menuOpen ? "bg-[#222222] border border-white/10" : ""}">
+            <div id="doc_row_${d.doc_id}" onclick="${rowClick}" class="group flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-xs cursor-pointer transition ${isChecked && trashSelectMode ? "bg-rose-500/15 text-rose-200" : "text-neutral-400 hover:bg-white/[0.06] hover:text-neutral-200"}">
+              <div class="flex items-center gap-2 min-w-0 flex-1">
+                ${trashSelectMode
+                  ? `<input type="checkbox" ${isChecked ? "checked" : ""} onclick="event.stopPropagation(); toggleTrashChecked('${d.doc_id}')" class="accent-rose-500 rounded shrink-0" />`
+                  : `<svg class="w-3.5 h-3.5 shrink-0 text-neutral-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`
+                }
+                <span class="truncate">${escapeHtml(d.filename)}</span>
+              </div>
+              ${trashSelectMode ? "" : `<svg class="w-3.5 h-3.5 text-neutral-500 group-hover:text-neutral-200 shrink-0" fill="currentColor" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>`}
+            </div>
+            ${menuOpen ? `
+              <div class="px-2 pb-2 pt-1 space-y-1 border-t border-white/[0.06]">
+                <div class="grid grid-cols-2 gap-1">
+                  <button onclick="event.stopPropagation(); viewDocument('${d.doc_id}', true)" class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-[11px] text-neutral-200 hover:bg-white/10 transition">
+                    <svg class="w-3.5 h-3.5 text-neutral-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <span>View</span>
+                  </button>
+                  <button onclick="event.stopPropagation(); downloadDocument('${d.doc_id}', true)" class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-[11px] text-neutral-200 hover:bg-white/10 transition">
+                    <svg class="w-3.5 h-3.5 text-neutral-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                    <span>Download</span>
+                  </button>
+                  <button onclick="event.stopPropagation(); startRenameDocument('${d.doc_id}', true)" class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-[11px] text-neutral-200 hover:bg-white/10 transition">
+                    <svg class="w-3.5 h-3.5 text-neutral-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+                    <span>Rename</span>
+                  </button>
+                  <button onclick="event.stopPropagation(); recoverDocument('${d.doc_id}')" class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-[11px] text-emerald-300 hover:bg-emerald-500/15 transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                    <span>Recover</span>
+                  </button>
+                </div>
+                <button onclick="event.stopPropagation(); deleteDocument('${d.doc_id}', true)" class="w-full flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-[11px] font-medium text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+                  <span>Delete Forever</span>
+                </button>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+
+      trashList.innerHTML = trashedDocuments.length
+        ? listHtml
+        : `<div class="px-2 py-1.5 text-[11px] text-neutral-500">No deleted files</div>`;
+    }
+
+    function toggleFileSelectMode(force) {
+      fileSelectMode = typeof force === "boolean" ? force : !fileSelectMode;
+      checkedFileIds.clear();
+      if (fileSelectMode) activeFileMenuId = null;
+      renderDocumentsUI();
+    }
+
+    function toggleFileChecked(docId) {
+      if (checkedFileIds.has(docId)) checkedFileIds.delete(docId);
+      else checkedFileIds.add(docId);
+      renderDocumentsUI();
+    }
+
+    function toggleAllFilesChecked(checked) {
+      checkedFileIds.clear();
+      if (checked) allDocuments.forEach(d => checkedFileIds.add(d.doc_id));
+      renderDocumentsUI();
+    }
+
+    function renderDocumentsUI() {
+      const validActiveIds = new Set(allDocuments.map(d => d.doc_id));
+      const validAllIds = new Set([...validActiveIds, ...trashedDocuments.map(d => d.doc_id)]);
+      for (const id of Array.from(selectedDocIds)) {
+        if (!validActiveIds.has(id)) selectedDocIds.delete(id);
+      }
+      for (const id of Array.from(checkedFileIds)) {
+        if (!validActiveIds.has(id)) checkedFileIds.delete(id);
+      }
+      if (!allDocuments.length) fileSelectMode = false;
+      if (activeFileMenuId && !validAllIds.has(activeFileMenuId)) activeFileMenuId = null;
+      updateDocPickerLabel();
+
+      const fileSelBtn = document.getElementById("fileSelectBtn");
+      const fileDelAllBtn = document.getElementById("fileDeleteAllBtn");
+      const fileBulkBar = document.getElementById("fileBulkBar");
+      if (fileSelBtn) {
+        fileSelBtn.classList.toggle("hidden", !allDocuments.length);
+        fileSelBtn.textContent = fileSelectMode ? "Cancel" : "Select";
+      }
+      if (fileDelAllBtn) fileDelAllBtn.classList.toggle("hidden", !allDocuments.length || fileSelectMode);
+      if (fileBulkBar) {
+        fileBulkBar.classList.toggle("hidden", !fileSelectMode || !allDocuments.length);
+        const allChk = document.getElementById("fileSelectAllChk");
+        const delBtn = document.getElementById("fileDeleteSelectedBtn");
+        if (allChk) allChk.checked = allDocuments.length > 0 && checkedFileIds.size === allDocuments.length;
+        if (delBtn) {
+          delBtn.textContent = `Delete (${checkedFileIds.size})`;
+          delBtn.disabled = checkedFileIds.size === 0;
+        }
+      }
+
+      const sidebarList = document.getElementById("docList");
+      sidebarList.innerHTML = allDocuments.map(d => {
+        const isSelected = selectedDocIds.has(d.doc_id);
+        const isChecked = checkedFileIds.has(d.doc_id);
+        const menuOpen = !fileSelectMode && activeFileMenuId === d.doc_id;
+        const rowClick = fileSelectMode
+          ? `toggleFileChecked('${d.doc_id}')`
+          : `toggleFileMenu(event, '${d.doc_id}')`;
+        return `
+          <div id="doc_wrap_${d.doc_id}" data-doc-item="1" class="rounded-xl transition ${menuOpen ? "bg-[#222222] border border-white/10" : ""}">
+            <div id="doc_row_${d.doc_id}" onclick="${rowClick}" class="group flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-xs cursor-pointer transition ${fileSelectMode ? (isChecked ? "bg-rose-500/15 text-rose-200" : "text-neutral-300 hover:bg-white/[0.06]") : (isSelected && !menuOpen ? "bg-emerald-500/15 text-emerald-300" : "text-neutral-300 hover:bg-white/[0.06]")}">
+              <div class="flex items-center gap-2 min-w-0 flex-1">
+                ${fileSelectMode
+                  ? `<input type="checkbox" ${isChecked ? "checked" : ""} onclick="event.stopPropagation(); toggleFileChecked('${d.doc_id}')" class="accent-rose-500 rounded shrink-0" />`
+                  : `<svg class="w-3.5 h-3.5 shrink-0 ${isSelected ? "text-emerald-400" : "text-neutral-400"}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`
+                }
+                <span class="truncate">${escapeHtml(d.filename)}</span>
+              </div>
+              ${fileSelectMode ? "" : `
+                <div class="flex items-center gap-1 shrink-0">
+                  ${isSelected ? `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400" title="Selected for chat"></span>` : ""}
+                  <svg class="w-3.5 h-3.5 text-neutral-500 group-hover:text-neutral-200" fill="currentColor" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+                </div>
+              `}
+            </div>
+            ${menuOpen ? `
+              <div class="px-2 pb-2 pt-1 space-y-1 border-t border-white/[0.06]">
+                <div class="grid grid-cols-2 gap-1">
+                  <button onclick="event.stopPropagation(); viewDocument('${d.doc_id}', false)" class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-[11px] text-neutral-200 hover:bg-white/10 transition">
+                    <svg class="w-3.5 h-3.5 text-neutral-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <span>View</span>
+                  </button>
+                  <button onclick="event.stopPropagation(); downloadDocument('${d.doc_id}', false)" class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-[11px] text-neutral-200 hover:bg-white/10 transition">
+                    <svg class="w-3.5 h-3.5 text-neutral-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                    <span>Download</span>
+                  </button>
+                  <button onclick="event.stopPropagation(); startRenameDocument('${d.doc_id}', false)" class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-[11px] text-neutral-200 hover:bg-white/10 transition">
+                    <svg class="w-3.5 h-3.5 text-neutral-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+                    <span>Rename</span>
+                  </button>
+                  <button onclick="event.stopPropagation(); deleteDocument('${d.doc_id}', false)" class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-[11px] text-rose-400 hover:bg-rose-500/15 transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+                    <span>Delete</span>
+                  </button>
+                </div>
+                <button onclick="event.stopPropagation(); toggleDocSelection('${d.doc_id}')" class="w-full flex items-center justify-center gap-1.5 px-2 py-1 rounded-lg text-[11px] font-medium ${isSelected ? "bg-emerald-500/20 text-emerald-300" : "bg-white/[0.05] text-neutral-300 hover:bg-white/10"} transition">
+                  <span>${isSelected ? "✓ Active in chat" : "Select for chat"}</span>
+                </button>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("") || `<div class="px-2 py-1 text-xs text-neutral-500">No files uploaded</div>`;
+
+      const pickerList = document.getElementById("docPickerList");
+      pickerList.innerHTML = allDocuments.map(d => `
+        <label class="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-white/[0.06] cursor-pointer text-neutral-200">
+          <input type="checkbox" ${selectedDocIds.has(d.doc_id) ? "checked" : ""} onchange="toggleDocSelection('${d.doc_id}')" class="accent-emerald-500 rounded" />
+          <span class="truncate">${escapeHtml(d.filename)}</span>
+        </label>
+      `).join("") || `<div class="text-neutral-500 py-2 text-center">Upload a file first using +</div>`;
+
+      renderTrashUI();
+    }
+
+    function switchViewerTab(tab) {
+      viewerTab = tab;
+      const origBtn = document.getElementById("tabOriginalBtn");
+      const idxBtn = document.getElementById("tabIndexedBtn");
+      if (origBtn && idxBtn) {
+        origBtn.className = tab === "original"
+          ? "px-2.5 py-1 rounded-md text-xs font-medium bg-white/15 text-white transition"
+          : "px-2.5 py-1 rounded-md text-xs font-medium text-neutral-400 hover:text-neutral-200 transition";
+        idxBtn.className = tab === "indexed"
+          ? "px-2.5 py-1 rounded-md text-xs font-medium bg-white/15 text-white transition"
+          : "px-2.5 py-1 rounded-md text-xs font-medium text-neutral-400 hover:text-neutral-200 transition";
+      }
+      renderViewerContent();
+    }
+
+    function renderViewerContent() {
+      const body = document.getElementById("viewerBody");
+      if (!viewerData) return;
+
+      if (viewerTab === "indexed") {
+        const content = viewerData.content || "";
+        body.innerHTML = content
+          ? (typeof marked !== "undefined" ? marked.parse(content) : `<pre class="whitespace-pre-wrap font-sans text-sm">${escapeHtml(content)}</pre>`)
+          : `<div class="text-neutral-400 text-xs">No indexed text available.</div>`;
+        if (typeof hljs !== "undefined") {
+          body.querySelectorAll("pre code").forEach(el => hljs.highlightElement(el));
+        }
+        return;
+      }
+
+      const kind = viewerData.preview_kind || "indexed";
+      const trashParam = viewerData.is_trashed ? "?include_trash=true" : "";
+      const rawUrl = apiUrl(`api/documents/${viewerData.doc_id}/raw${trashParam}`);
+
+      if (kind === "image" && viewerData.has_raw_file) {
+        body.innerHTML = `
+          <div class="flex flex-col items-center justify-center min-h-[260px] bg-[#141414] border border-white/10 rounded-xl p-4">
+            <img src="${rawUrl}" alt="${escapeHtml(viewerData.filename || "Image")}" class="max-w-full max-h-[64dvh] object-contain rounded-lg shadow-xl" />
+          </div>
+        `;
+        return;
+      }
+
+      if (kind === "pdf" && viewerData.has_raw_file) {
+        body.innerHTML = `
+          <iframe src="${rawUrl}" title="${escapeHtml(viewerData.filename || "PDF")}" class="w-full h-[66dvh] rounded-xl border border-white/10 bg-neutral-900"></iframe>
+        `;
+        return;
+      }
+
+      if (kind === "html" && viewerData.has_raw_file) {
+        body.innerHTML = `
+          <iframe src="${rawUrl}" sandbox="" title="${escapeHtml(viewerData.filename || "HTML")}" class="w-full h-[66dvh] rounded-xl border border-white/10 bg-white"></iframe>
+        `;
+        return;
+      }
+
+      if (kind === "rich_html" && viewerData.preview_html) {
+        body.innerHTML = `
+          <div class="bg-[#161616] border border-white/10 rounded-xl p-4 sm:p-6">
+            ${viewerData.preview_html}
+          </div>
+        `;
+        return;
+      }
+
+      if (kind === "markdown") {
+        const mdText = viewerData.raw_text || viewerData.content || "";
+        body.innerHTML = typeof marked !== "undefined"
+          ? marked.parse(mdText)
+          : `<pre class="whitespace-pre-wrap font-sans text-sm">${escapeHtml(mdText)}</pre>`;
+        if (typeof hljs !== "undefined") {
+          body.querySelectorAll("pre code").forEach(el => hljs.highlightElement(el));
+        }
+        return;
+      }
+
+      if (kind === "code") {
+        const codeText = viewerData.raw_text || viewerData.content || "";
+        body.innerHTML = `<pre class="bg-[#141414] border border-white/10 rounded-xl p-4 overflow-x-auto text-xs"><code>${escapeHtml(codeText)}</code></pre>`;
+        if (typeof hljs !== "undefined") {
+          body.querySelectorAll("pre code").forEach(el => hljs.highlightElement(el));
+        }
+        return;
+      }
+
+      const fallbackText = viewerData.raw_text || viewerData.content || "";
+      body.innerHTML = `<pre class="whitespace-pre-wrap font-sans text-sm text-neutral-200 leading-relaxed">${escapeHtml(fallbackText)}</pre>`;
+    }
+
+    async function viewDocument(docId, isTrashed = false) {
+      activeFileMenuId = null;
+      renderDocumentsUI();
+      viewerDocId = docId;
+      viewerData = null;
+
+      const docList = isTrashed ? trashedDocuments : allDocuments;
+      const docMeta = docList.find(d => d.doc_id === docId) || allDocuments.find(d => d.doc_id === docId) || trashedDocuments.find(d => d.doc_id === docId);
+      const inTrash = Boolean(isTrashed || trashedDocuments.some(d => d.doc_id === docId));
+
+      document.getElementById("viewerTitle").textContent = docMeta ? docMeta.filename : "Document";
+      document.getElementById("viewerMeta").textContent = "Loading original file...";
+      document.getElementById("viewerTrashPill").classList.toggle("hidden", !inTrash);
+      document.getElementById("viewerChatBtn").classList.toggle("hidden", inTrash);
+      document.getElementById("viewerRecoverBtn").classList.toggle("hidden", !inTrash);
+      document.getElementById("viewerBody").innerHTML = `<div class="text-neutral-400 text-xs">Loading document...</div>`;
+      document.getElementById("docViewerModal").classList.remove("hidden");
+
+      document.getElementById("viewerDownloadBtn").onclick = () => downloadDocument(docId, inTrash);
+      document.getElementById("viewerRecoverBtn").onclick = async () => {
+        await recoverDocument(docId);
+        closeDocViewer();
+      };
+      document.getElementById("viewerChatBtn").onclick = () => {
+        selectedDocIds.clear();
+        selectedDocIds.add(docId);
+        chatWithFiles = true;
+        updateModeUI();
+        renderDocumentsUI();
+        closeDocViewer();
+        closeMobileSidebar();
+        document.getElementById("promptInput").focus();
+      };
+
+      try {
+        const res = await fetch(apiUrl(`api/documents/${docId}/view?user_role=admin&include_trash=${inTrash ? "true" : "false"}`));
+        if (!res.ok) {
+          document.getElementById("viewerBody").innerHTML = `<div class="text-rose-400">Could not load document preview.</div>`;
+          return;
+        }
+        const data = await res.json();
+        viewerData = data;
+        const actualTrashed = Boolean(data.is_trashed);
+        document.getElementById("viewerTrashPill").classList.toggle("hidden", !actualTrashed);
+        document.getElementById("viewerChatBtn").classList.toggle("hidden", actualTrashed);
+        document.getElementById("viewerRecoverBtn").classList.toggle("hidden", !actualTrashed);
+        document.getElementById("viewerDownloadBtn").onclick = () => downloadDocument(docId, actualTrashed);
+
+        document.getElementById("viewerTitle").textContent = data.filename || "Document";
+        document.getElementById("viewerMeta").textContent = `${data.file_ext || ""} • ${data.chunk_count || 0} indexed chunks${actualTrashed ? " • Recently Deleted" : ""}`;
+        switchViewerTab("original");
+      } catch (err) {
+        document.getElementById("viewerBody").innerHTML = `<div class="text-rose-400">Error: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function closeDocViewer() {
+      document.getElementById("docViewerModal").classList.add("hidden");
+      viewerDocId = null;
+      viewerData = null;
+    }
+
+    function downloadDocument(docId, isTrashed = false) {
+      activeFileMenuId = null;
+      renderDocumentsUI();
+      const inTrash = Boolean(isTrashed || trashedDocuments.some(d => d.doc_id === docId));
+      const docMeta = [...allDocuments, ...trashedDocuments].find(d => d.doc_id === docId);
+      const a = document.createElement("a");
+      a.href = apiUrl(`api/documents/${docId}/download${inTrash ? "?include_trash=true" : ""}`);
+      a.download = docMeta ? docMeta.filename : "document";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function startRenameDocument(docId, isTrashed = false) {
+      const pool = isTrashed ? trashedDocuments : allDocuments;
+      const docMeta = pool.find(d => d.doc_id === docId) || [...allDocuments, ...trashedDocuments].find(d => d.doc_id === docId);
+      const row = document.getElementById(`doc_row_${docId}`);
+      if (!docMeta || !row) return;
+      activeFileMenuId = null;
+      row.onclick = null;
+      row.innerHTML = `
+        <input id="doc_rename_${docId}" type="text" class="w-full bg-[#2a2a2a] text-white text-xs px-2 py-1 rounded border border-emerald-500 focus:outline-none" />
+      `;
+      const inp = document.getElementById(`doc_rename_${docId}`);
+      inp.value = docMeta.filename;
+      inp.focus();
+      const dotPos = docMeta.filename.lastIndexOf(".");
+      inp.setSelectionRange(0, dotPos > 0 ? dotPos : docMeta.filename.length);
+
+      let finished = false;
+      const commit = async () => {
+        if (finished) return;
+        finished = true;
+        const val = inp.value.trim();
+        if (val && val !== docMeta.filename) {
+          try {
+            await apiPost(`api/documents/${docId}/rename`, { filename: val });
+          } catch (err) {
+            showToast(err.message || "Rename failed", true);
+          }
+        }
+        await loadDocuments();
+      };
+
+      inp.addEventListener("click", (ev) => ev.stopPropagation());
+      inp.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter") { ev.preventDefault(); commit(); }
+        else if (ev.key === "Escape") { finished = true; loadDocuments(); }
+      });
+      inp.addEventListener("blur", commit);
+    }
+
+    function renderMarkdownWithCitations(text, citations, msgKey) {
+      let html = typeof marked !== "undefined" ? marked.parse(text || "") : `<p>${escapeHtml(text)}</p>`;
+      if (citations && citations.length) {
+        lastCitationsMap[msgKey] = citations;
+        html = html.replace(/\[(\d+)\]/g, (match, num) => {
+          const idx = parseInt(num, 10);
+          const found = citations.find(c => c.id === idx);
+          if (!found) return match;
+          return `<button type="button" class="citation-chip" onclick="showCitation('${msgKey}', ${idx})">${idx}</button>`;
+        });
+      }
+      return html;
+    }
+
+    function buildSourcesLink(citations, key) {
+      if (!citations || !citations.length) return "";
+      return `
+        <div class="mt-3">
+          <button onclick="showAllCitations('${key}')" class="inline-flex items-center gap-1.5 text-xs text-emerald-400 hover:text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1 rounded-full transition">
+            <span>Sources (${citations.length})</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function appendMessage(role, content, citations = [], msgKey = null) {
+      const welcome = document.getElementById("welcomeScreen");
+      if (welcome) welcome.classList.add("hidden");
+
+      const container = document.getElementById("chatContainer");
+      const wrapper = document.createElement("div");
+
+      if (role === "user") {
+        wrapper.className = "flex justify-end";
+        wrapper.innerHTML = `
+          <div class="max-w-[85%] sm:max-w-[78%] bg-[#2f2f2f] text-white px-4 py-2.5 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap">${escapeHtml(content)}</div>
+        `;
+      } else {
+        const key = msgKey || ("m_" + Math.random().toString(36).slice(2));
+        const bodyHtml = renderMarkdownWithCitations(content, citations, key);
+        const sourcesHtml = buildSourcesLink(citations, key);
+        wrapper.className = "w-full";
+        wrapper.innerHTML = `<div class="text-[15px] text-neutral-100 prose-chat">${bodyHtml}${sourcesHtml}</div>`;
+      }
+
+      container.appendChild(wrapper);
+      if (typeof hljs !== "undefined") {
+        wrapper.querySelectorAll("pre code").forEach(el => hljs.highlightElement(el));
+      }
+      const scroll = document.getElementById("chatScroll");
+      scroll.scrollTop = scroll.scrollHeight;
+    }
+
+    function createStreamingBubble() {
+      const welcome = document.getElementById("welcomeScreen");
+      if (welcome) welcome.classList.add("hidden");
+
+      const container = document.getElementById("chatContainer");
+      const wrapper = document.createElement("div");
+      wrapper.className = "w-full";
+      wrapper.innerHTML = `
+        <div class="text-[15px] text-neutral-100 prose-chat">
+          <div class="stream-status flex items-center gap-2 text-xs text-neutral-400 mb-2">
+            <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+            <span class="status-text">Thinking...</span>
+          </div>
+          <div class="stream-body"></div>
+          <div class="stream-sources"></div>
+        </div>
+      `;
+      container.appendChild(wrapper);
+      return wrapper;
+    }
+
+    async function sendMessage() {
+      if (isSending) return;
+      const input = document.getElementById("promptInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      isSending = true;
+      document.getElementById("sendBtn").disabled = true;
+      input.value = "";
+      autoResize(input);
+
+      appendMessage("user", text);
+      const bubble = createStreamingBubble();
+      const statusEl = bubble.querySelector(".stream-status");
+      const statusTextEl = bubble.querySelector(".status-text");
+      const bodyEl = bubble.querySelector(".stream-body");
+      const sourcesEl = bubble.querySelector(".stream-sources");
+      const scroll = document.getElementById("chatScroll");
+      scroll.scrollTop = scroll.scrollHeight;
+
+      let accumulated = "";
+      let renderTimer = null;
+      const renderLive = () => {
+        renderTimer = null;
+        bodyEl.innerHTML = typeof marked !== "undefined" ? marked.parse(accumulated) : escapeHtml(accumulated);
+        scroll.scrollTop = scroll.scrollHeight;
+      };
+      const scheduleRender = () => {
+        if (renderTimer !== null) return;
+        renderTimer = setTimeout(renderLive, 90);
+      };
+
+      try {
+        const res = await fetch(apiUrl("api/chat/stream"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            session_id: currentSessionId,
+            message: text,
+            chat_with_files: chatWithFiles,
+            target_doc_ids: chatWithFiles ? Array.from(selectedDocIds) : [],
+            user_role: "admin",
+            tenant_id: "default"
+          })
+        });
+
+        if (!res.ok) {
+          const errText = await res.text();
+          statusEl.remove();
+          bodyEl.innerHTML = `<p class="text-rose-400">Request failed (${res.status}). Please try again.</p>`;
+          return;
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+
+          const events = buffer.split("\n\n");
+          buffer = events.pop() || "";
+
+          for (const rawEvent of events) {
+            let evName = "message";
+            let dataStr = "";
+            for (const line of rawEvent.split("\n")) {
+              if (line.startsWith("event:")) evName = line.slice(6).trim();
+              else if (line.startsWith("data:")) dataStr += line.slice(5).trim();
+            }
+            if (!dataStr) continue;
+            const payload = JSON.parse(dataStr);
+
+            if (evName === "status") {
+              statusTextEl.textContent = payload.text || "Working...";
+            } else if (evName === "token") {
+              if (statusEl && statusEl.parentNode) statusEl.classList.add("hidden");
+              accumulated += payload.text || "";
+              scheduleRender();
+            } else if (evName === "error") {
+              if (renderTimer !== null) { clearTimeout(renderTimer); renderTimer = null; }
+              if (statusEl && statusEl.parentNode) statusEl.remove();
+              bodyEl.innerHTML = `<p class="text-rose-400">Something went wrong: ${escapeHtml(payload.detail || "Unknown error")}</p>`;
+            } else if (evName === "done") {
+              if (renderTimer !== null) { clearTimeout(renderTimer); renderTimer = null; }
+              if (statusEl && statusEl.parentNode) statusEl.remove();
+              currentSessionId = payload.session_id;
+              const key = "m_" + Math.random().toString(36).slice(2);
+              const finalAnswer = payload.answer || accumulated;
+              const citations = payload.citations || [];
+              bodyEl.innerHTML = renderMarkdownWithCitations(finalAnswer, citations, key);
+              sourcesEl.innerHTML = buildSourcesLink(citations, key);
+              if (typeof hljs !== "undefined") {
+                bodyEl.querySelectorAll("pre code").forEach(el => hljs.highlightElement(el));
+              }
+              scroll.scrollTop = scroll.scrollHeight;
+              loadSessions();
+            }
+          }
+        }
+      } catch (err) {
+        if (renderTimer !== null) { clearTimeout(renderTimer); renderTimer = null; }
+        if (statusEl && statusEl.parentNode) statusEl.remove();
+        bodyEl.innerHTML = `<p class="text-rose-400">Connection error: ${escapeHtml(err.message)}</p>`;
+      } finally {
+        isSending = false;
+        document.getElementById("sendBtn").disabled = false;
+      }
+    }
+
+    function showCitation(msgKey, id) {
+      const list = lastCitationsMap[msgKey] || [];
+      const item = list.find(c => c.id === id);
+      if (!item) return;
+      renderDrawer(`Source [${item.id}]`, [item]);
+    }
+
+    function showAllCitations(msgKey) {
+      const list = lastCitationsMap[msgKey] || [];
+      renderDrawer(`Sources (${list.length})`, list);
+    }
+
+    function renderDrawer(title, items) {
+      document.getElementById("drawerTitle").textContent = title;
+      const body = document.getElementById("drawerBody");
+      body.innerHTML = items.map(c => `
+        <div class="p-3 rounded-xl bg-[#242424] border border-white/10 space-y-2">
+          <div class="font-semibold text-emerald-400">[${c.id}] ${escapeHtml(c.filename)}</div>
+          <div class="text-[11px] text-neutral-400">Section: ${escapeHtml(c.section)}</div>
+          <pre class="whitespace-pre-wrap font-sans text-xs text-neutral-200 bg-black/30 p-2.5 rounded-lg border border-white/5">${escapeHtml(c.excerpt)}</pre>
+        </div>
+      `).join("");
+      document.getElementById("evidenceDrawer").classList.remove("hidden");
+    }
+
+    function closeDrawer() {
+      document.getElementById("evidenceDrawer").classList.add("hidden");
+    }
+
+    function toggleSessionSelectMode(force) {
+      sessionSelectMode = typeof force === "boolean" ? force : !sessionSelectMode;
+      checkedSessionIds.clear();
+      renderSessionsUI();
+    }
+
+    function toggleSessionChecked(sid) {
+      if (checkedSessionIds.has(sid)) checkedSessionIds.delete(sid);
+      else checkedSessionIds.add(sid);
+      renderSessionsUI();
+    }
+
+    function toggleAllSessionsChecked(checked) {
+      checkedSessionIds.clear();
+      if (checked) allSessions.forEach(s => checkedSessionIds.add(s.session_id));
+      renderSessionsUI();
+    }
+
+    function renderSessionsUI() {
+      const validIds = new Set(allSessions.map(s => s.session_id));
+      for (const id of Array.from(checkedSessionIds)) {
+        if (!validIds.has(id)) checkedSessionIds.delete(id);
+      }
+      if (!allSessions.length) sessionSelectMode = false;
+
+      const selBtn = document.getElementById("sessionSelectBtn");
+      const delAllBtn = document.getElementById("sessionDeleteAllBtn");
+      const bulkBar = document.getElementById("sessionBulkBar");
+      if (selBtn) {
+        selBtn.classList.toggle("hidden", !allSessions.length);
+        selBtn.textContent = sessionSelectMode ? "Cancel" : "Select";
+      }
+      if (delAllBtn) delAllBtn.classList.toggle("hidden", !allSessions.length || sessionSelectMode);
+      if (bulkBar) {
+        bulkBar.classList.toggle("hidden", !sessionSelectMode || !allSessions.length);
+        const allChk = document.getElementById("sessionSelectAllChk");
+        const delBtn = document.getElementById("sessionDeleteSelectedBtn");
+        if (allChk) allChk.checked = allSessions.length > 0 && checkedSessionIds.size === allSessions.length;
+        if (delBtn) {
+          delBtn.textContent = `Delete (${checkedSessionIds.size})`;
+          delBtn.disabled = checkedSessionIds.size === 0;
+        }
+      }
+
+      const el = document.getElementById("sessionList");
+      el.innerHTML = allSessions.map(s => {
+        const isChecked = checkedSessionIds.has(s.session_id);
+        const rowClick = sessionSelectMode
+          ? `toggleSessionChecked('${s.session_id}')`
+          : `loadSession('${s.session_id}')`;
+        return `
+          <div id="chat_row_${s.session_id}" class="group flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs cursor-pointer transition ${sessionSelectMode ? (isChecked ? "bg-rose-500/15 text-rose-200" : "text-neutral-300 hover:bg-white/[0.05]") : (s.session_id === currentSessionId ? "bg-white/[0.1] text-white" : "text-neutral-300 hover:bg-white/[0.05]")}" onclick="${rowClick}">
+            <div class="flex items-center gap-2 min-w-0 flex-1">
+              ${sessionSelectMode ? `<input type="checkbox" ${isChecked ? "checked" : ""} onclick="event.stopPropagation(); toggleSessionChecked('${s.session_id}')" class="accent-rose-500 rounded shrink-0" />` : ""}
+              <span class="truncate flex-1">${escapeHtml(s.title)}</span>
+            </div>
+            ${sessionSelectMode ? "" : `
+              <div class="flex items-center gap-1 opacity-70 sm:opacity-0 group-hover:opacity-100 shrink-0">
+                <button onclick="event.stopPropagation(); startRenameSession('${s.session_id}')" title="Rename" class="p-1 rounded hover:bg-white/10 text-neutral-400 hover:text-white">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+                </button>
+                <button onclick="event.stopPropagation(); deleteSession('${s.session_id}')" title="Delete" class="p-1 rounded hover:bg-white/10 text-neutral-400 hover:text-rose-400">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+                </button>
+              </div>
+            `}
+          </div>
+        `;
+      }).join("") || `<div class="px-2 py-1 text-xs text-neutral-500">No chats yet</div>`;
+    }
+
+    async function loadSessions() {
+      const res = await fetch(apiUrl("api/sessions"));
+      const data = await res.json();
+      allSessions = data.sessions || [];
+      renderSessionsUI();
+    }
+
+    function startRenameSession(sid) {
+      const sess = allSessions.find(s => s.session_id === sid);
+      const row = document.getElementById(`chat_row_${sid}`);
+      if (!sess || !row) return;
+      row.onclick = null;
+      row.innerHTML = `
+        <input id="rename_input_${sid}" type="text" class="w-full bg-[#2a2a2a] text-white text-xs px-2 py-1 rounded border border-emerald-500 focus:outline-none" />
+      `;
+      const inp = document.getElementById(`rename_input_${sid}`);
+      inp.value = sess.title;
+      inp.focus();
+      inp.select();
+
+      let finished = false;
+      const commit = async () => {
+        if (finished) return;
+        finished = true;
+        const val = inp.value.trim();
+        if (val && val !== sess.title) {
+          try {
+            await apiPost(`api/sessions/${sid}/rename`, { title: val });
+          } catch (err) {
+            showToast(err.message || "Rename failed", true);
+          }
+        }
+        loadSessions();
+      };
+
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); commit(); }
+        else if (e.key === "Escape") { finished = true; loadSessions(); }
+      });
+      inp.addEventListener("blur", commit);
+    }
+
+    function createNewChat() {
+      currentSessionId = null;
+      const container = document.getElementById("chatContainer");
+      container.innerHTML = `
+        <div id="welcomeScreen" class="py-16 sm:py-24 text-center space-y-6 px-2">
+          <h1 class="text-2xl sm:text-3xl font-semibold text-white tracking-tight">What can I help with?</h1>
+          <p class="text-sm text-neutral-400 max-w-md mx-auto">
+            Chat freely or turn on <span class="text-emerald-400 font-medium">Chat with files</span> to ask questions directly from your uploaded documents.
+          </p>
+        </div>
+      `;
+      closeMobileSidebar();
+      loadSessions();
+    }
+
+    async function loadSession(sid) {
+      const res = await fetch(apiUrl(`api/sessions/${sid}`));
+      if (!res.ok) return;
+      const data = await res.json();
+      currentSessionId = sid;
+      const container = document.getElementById("chatContainer");
+      container.innerHTML = "";
+      (data.messages || []).forEach((m, i) => {
+        appendMessage(m.role, m.content, m.citations || [], `${sid}_${i}`);
+      });
+      closeMobileSidebar();
+      loadSessions();
+    }
+
+    async function deleteSession(sid) {
+      const sess = allSessions.find(s => s.session_id === sid);
+      const title = sess ? sess.title : "this chat";
+      const confirmed = await requestConfirm({
+        title: "Delete Chat?",
+        message: `Are you sure you want to delete "${title}"?`,
+        confirmLabel: "Delete",
+        danger: true
+      });
+      if (!confirmed) return;
+
+      try {
+        await apiPost(`api/sessions/${sid}/delete`);
+        if (currentSessionId === sid) createNewChat();
+        else await loadSessions();
+        showToast("Chat deleted");
+      } catch (err) {
+        showToast(err.message || "Could not delete chat", true);
+      }
+    }
+
+    async function emptyTrash() {
+      if (!trashedDocuments.length) return;
+      const confirmed = await requestConfirm({
+        title: "Delete All Trashed Files?",
+        message: `Are you sure you want to permanently delete all ${trashedDocuments.length} file(s) from Recently Deleted? This cannot be undone.`,
+        confirmLabel: "Delete All",
+        danger: true
+      });
+      if (!confirmed) return;
+
+      activeFileMenuId = null;
+      trashSelectMode = false;
+      checkedTrashIds.clear();
+      try {
+        await apiPost("api/trash/empty");
+        await loadDocuments();
+        showToast("Recently Deleted cleared");
+      } catch (err) {
+        showToast(err.message || "Could not empty Recently Deleted", true);
+      }
+    }
+
+    async function deleteSelectedSessions() {
+      const ids = Array.from(checkedSessionIds);
+      if (!ids.length) return;
+      const confirmed = await requestConfirm({
+        title: `Delete ${ids.length} Selected Chat(s)?`,
+        message: `Are you sure you want to delete ${ids.length} selected conversation(s)?`,
+        confirmLabel: "Delete Selected",
+        danger: true
+      });
+      if (!confirmed) return;
+
+      try {
+        await apiPost("api/sessions/bulk-delete", { session_ids: ids });
+        const wasActiveDeleted = currentSessionId && ids.includes(currentSessionId);
+        sessionSelectMode = false;
+        checkedSessionIds.clear();
+        if (wasActiveDeleted) createNewChat();
+        else await loadSessions();
+        showToast(`${ids.length} chat(s) deleted`);
+      } catch (err) {
+        showToast(err.message || "Could not delete selected chats", true);
+      }
+    }
+
+    async function deleteAllSessions() {
+      if (!allSessions.length) return;
+      const confirmed = await requestConfirm({
+        title: "Delete All Chats?",
+        message: `Are you sure you want to delete all ${allSessions.length} chat conversation(s)?`,
+        confirmLabel: "Delete All",
+        danger: true
+      });
+      if (!confirmed) return;
+
+      try {
+        await apiPost("api/sessions/delete-all");
+        sessionSelectMode = false;
+        checkedSessionIds.clear();
+        createNewChat();
+        showToast("All chats deleted");
+      } catch (err) {
+        showToast(err.message || "Could not delete chats", true);
+      }
+    }
+
+    async function deleteSelectedFiles() {
+      const ids = Array.from(checkedFileIds);
+      if (!ids.length) return;
+      const confirmed = await requestConfirm({
+        title: `Delete ${ids.length} Selected File(s)?`,
+        message: `Move ${ids.length} selected file(s) to Recently Deleted?`,
+        confirmLabel: "Delete Selected",
+        danger: true
+      });
+      if (!confirmed) return;
+
+      try {
+        await apiPost("api/documents/bulk-delete", { doc_ids: ids, permanent: false });
+        ids.forEach(id => selectedDocIds.delete(id));
+        if (viewerDocId && ids.includes(viewerDocId)) closeDocViewer();
+        fileSelectMode = false;
+        checkedFileIds.clear();
+        trashSectionOpen = true;
+        await loadDocuments();
+        showToast(`${ids.length} file(s) moved to Recently Deleted`);
+      } catch (err) {
+        showToast(err.message || "Could not delete selected files", true);
+      }
+    }
+
+    async function deleteAllActiveFiles() {
+      if (!allDocuments.length) return;
+      const confirmed = await requestConfirm({
+        title: "Delete All Files?",
+        message: `Move all ${allDocuments.length} file(s) to Recently Deleted?`,
+        confirmLabel: "Delete All",
+        danger: true
+      });
+      if (!confirmed) return;
+
+      try {
+        await apiPost("api/documents/delete-all?permanent=false");
+        selectedDocIds.clear();
+        closeDocViewer();
+        fileSelectMode = false;
+        checkedFileIds.clear();
+        trashSectionOpen = true;
+        await loadDocuments();
+        showToast("All files moved to Recently Deleted");
+      } catch (err) {
+        showToast(err.message || "Could not delete files", true);
+      }
+    }
+
+    async function deleteSelectedTrash() {
+      const ids = Array.from(checkedTrashIds);
+      if (!ids.length) return;
+      const confirmed = await requestConfirm({
+        title: `Delete ${ids.length} File(s) Permanently?`,
+        message: `Permanently delete ${ids.length} selected file(s) from Recently Deleted? This cannot be undone.`,
+        confirmLabel: "Delete Forever",
+        danger: true
+      });
+      if (!confirmed) return;
+
+      try {
+        await apiPost("api/documents/bulk-delete", { doc_ids: ids, permanent: true });
+        if (viewerDocId && ids.includes(viewerDocId)) closeDocViewer();
+        trashSelectMode = false;
+        checkedTrashIds.clear();
+        await loadDocuments();
+        showToast(`${ids.length} file(s) permanently deleted`);
+      } catch (err) {
+        showToast(err.message || "Could not delete files", true);
+      }
+    }
+
+    async function recoverSelectedTrash() {
+      const ids = Array.from(checkedTrashIds);
+      if (!ids.length) return;
+      try {
+        await apiPost("api/trash/bulk-recover", { doc_ids: ids });
+        trashSelectMode = false;
+        checkedTrashIds.clear();
+        await loadDocuments();
+        showToast(`${ids.length} file(s) recovered`);
+      } catch (err) {
+        showToast(err.message || "Could not recover selected files", true);
+      }
+    }
+
+    async function loadDocuments() {
+      const res = await fetch(apiUrl("api/documents?user_role=admin"));
+      const data = await res.json();
+      allDocuments = data.documents || [];
+      trashedDocuments = data.trashed || [];
+      renderDocumentsUI();
+    }
+
+    async function recoverDocument(docId) {
+      activeFileMenuId = null;
+      try {
+        await apiPost(`api/documents/${docId}/recover`);
+        await loadDocuments();
+        showToast("File recovered");
+      } catch (err) {
+        showToast(err.message || "Could not recover file", true);
+      }
+    }
+
+    async function deleteDocument(docId, isTrashed = false) {
+      const inTrash = Boolean(isTrashed || trashedDocuments.some(d => d.doc_id === docId));
+      const docMeta = [...allDocuments, ...trashedDocuments].find(d => d.doc_id === docId);
+      const fname = docMeta ? docMeta.filename : "this file";
+
+      const confirmed = await requestConfirm({
+        title: inTrash ? "Delete Permanently?" : "Move to Recently Deleted?",
+        message: inTrash
+          ? `Are you sure you want to permanently delete "${fname}"? This cannot be undone.`
+          : `Delete "${fname}"? It will be moved to Recently Deleted where you can still view, download, rename, or recover it.`,
+        confirmLabel: inTrash ? "Delete Forever" : "Delete",
+        danger: true
+      });
+      if (!confirmed) return;
+
+      activeFileMenuId = null;
+      try {
+        await apiPost(`api/documents/${docId}/delete${inTrash ? "?permanent=true" : ""}`);
+        selectedDocIds.delete(docId);
+        if (viewerDocId === docId) closeDocViewer();
+        if (!inTrash) trashSectionOpen = true;
+        await loadDocuments();
+        showToast(inTrash ? "File permanently deleted" : "Moved to Recently Deleted");
+      } catch (err) {
+        showToast(err.message || "Delete failed", true);
+      }
+    }
+
+    function openUploadModal() {
+      if (!activeUploadXhr) {
+        document.getElementById("uploadStatus").innerHTML = "";
+        document.getElementById("uploadProgressBox").classList.add("hidden");
+        document.getElementById("uploadDoneRow").classList.add("hidden");
+        const cBtn = document.getElementById("uploadCancelBtn");
+        if (cBtn) cBtn.classList.add("hidden");
+      }
+      document.getElementById("uploadModal").classList.remove("hidden");
+    }
+
+    async function closeUploadModal() {
+      if (activeUploadXhr) {
+        const shouldCancel = await requestConfirm({
+          title: "Cancel Upload?",
+          message: "Your file upload is still in progress. Do you want to cancel uploading or continue?",
+          confirmLabel: "Cancel Upload",
+          cancelLabel: "Continue",
+          danger: true
+        });
+        if (!shouldCancel) return;
+        if (activeUploadXhr) {
+          const xhrToAbort = activeUploadXhr;
+          activeUploadXhr = null;
+          xhrToAbort.abort();
+        }
+        document.getElementById("sidebarUploadBanner").classList.add("hidden");
+        document.getElementById("uploadProgressBox").classList.add("hidden");
+        const cBtn = document.getElementById("uploadCancelBtn");
+        if (cBtn) cBtn.classList.add("hidden");
+        document.getElementById("fileInput").value = "";
+      }
+      document.getElementById("uploadModal").classList.add("hidden");
+    }
+
+    function handleFilesSelected(files) {
+      if (!files || !files.length) return;
+      const statusEl = document.getElementById("uploadStatus");
+      const box = document.getElementById("uploadProgressBox");
+      const bar = document.getElementById("uploadProgressBar");
+      const pct = document.getElementById("uploadProgressPct");
+      const lbl = document.getElementById("uploadProgressLabel");
+      const doneRow = document.getElementById("uploadDoneRow");
+      const cancelBtn = document.getElementById("uploadCancelBtn");
+      const sbBanner = document.getElementById("sidebarUploadBanner");
+      const sbText = document.getElementById("sidebarUploadText");
+
+      statusEl.innerHTML = "";
+      doneRow.classList.add("hidden");
+      box.classList.remove("hidden");
+      if (cancelBtn) cancelBtn.classList.remove("hidden");
+      sbBanner.classList.remove("hidden");
+      bar.style.width = "5%";
+      pct.textContent = "5%";
+      lbl.textContent = `Uploading ${files.length} file(s)...`;
+      sbText.textContent = `Uploading ${files.length} file(s)...`;
+
+      const formData = new FormData();
+      for (const f of files) formData.append("files", f);
+      formData.append("allowed_roles", "public");
+      formData.append("tenant_id", "default");
+
+      const xhr = new XMLHttpRequest();
+      activeUploadXhr = xhr;
+      xhr.open("POST", apiUrl("api/upload"), true);
+
+      xhr.upload.onprogress = (ev) => {
+        if (ev.lengthComputable) {
+          const percent = Math.min(92, Math.max(10, Math.round((ev.loaded / ev.total) * 90)));
+          bar.style.width = percent + "%";
+          pct.textContent = percent + "%";
+          lbl.textContent = `Uploading ${files.length} file(s)...`;
+          sbText.textContent = `Uploading ${files.length} file(s)...`;
+        }
+      };
+
+      const finishUploadUI = () => {
+        activeUploadXhr = null;
+        sbBanner.classList.add("hidden");
+        if (cancelBtn) cancelBtn.classList.add("hidden");
+        document.getElementById("fileInput").value = "";
+      };
+
+      xhr.onload = async () => {
+        finishUploadUI();
+        doneRow.classList.remove("hidden");
+        try {
+          const data = JSON.parse(xhr.responseText);
+          if (xhr.status >= 200 && xhr.status < 300) {
+            bar.style.width = "100%";
+            pct.textContent = "100%";
+            lbl.textContent = "Upload complete!";
+            const ingested = data.ingested || [];
+            const rows = ingested.map(d =>
+              `<div class="text-emerald-400">✓ ${escapeHtml(d.filename)} ready</div>`
+            );
+            const errs = (data.errors || []).map(e =>
+              `<div class="text-rose-400">✗ ${escapeHtml(e.filename)}: ${escapeHtml(e.error)}</div>`
+            );
+            statusEl.innerHTML = [...rows, ...errs].join("");
+
+            if (ingested.length > 0) {
+              const wasNormal = !chatWithFiles;
+              chatWithFiles = true;
+              if (wasNormal) selectedDocIds.clear();
+              if (wasNormal || selectedDocIds.size > 0) {
+                ingested.forEach(d => selectedDocIds.add(d.doc_id));
+              }
+            }
+            await loadDocuments();
+            updateModeUI();
+          } else {
+            box.classList.add("hidden");
+            statusEl.innerHTML = `<div class="text-rose-400">Upload failed: ${escapeHtml(JSON.stringify(data.detail))}</div>`;
+          }
+        } catch {
+          box.classList.add("hidden");
+          statusEl.innerHTML = `<div class="text-rose-400">Upload failed (${xhr.status}).</div>`;
+        }
+      };
+
+      xhr.onerror = () => {
+        finishUploadUI();
+        box.classList.add("hidden");
+        doneRow.classList.remove("hidden");
+        statusEl.innerHTML = `<div class="text-rose-400">Network error during upload.</div>`;
+      };
+
+      xhr.onabort = () => {
+        finishUploadUI();
+        box.classList.add("hidden");
+        statusEl.innerHTML = `<div class="text-neutral-400">Upload cancelled.</div>`;
+      };
+
+      xhr.send(formData);
+    }
+
+    function setupDragAndDrop() {
+      const dz = document.getElementById("uploadDropzone");
+      const overlay = document.getElementById("globalDropOverlay");
+      let dragDepth = 0;
+
+      const hasFiles = (e) => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files");
+
+      if (dz) {
+        ["dragenter", "dragover"].forEach(ev => {
+          dz.addEventListener(ev, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dz.classList.add("border-emerald-400", "bg-emerald-500/10");
+          });
+        });
+        ["dragleave", "drop"].forEach(ev => {
+          dz.addEventListener(ev, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dz.classList.remove("border-emerald-400", "bg-emerald-500/10");
+          });
+        });
+        dz.addEventListener("drop", (e) => {
+          const files = e.dataTransfer && e.dataTransfer.files;
+          if (files && files.length) handleFilesSelected(files);
+        });
+      }
+
+      window.addEventListener("dragenter", (e) => {
+        if (!hasFiles(e)) return;
+        e.preventDefault();
+        dragDepth++;
+        const modalOpen = !document.getElementById("uploadModal").classList.contains("hidden");
+        if (!modalOpen && overlay) overlay.classList.remove("hidden");
+      });
+
+      window.addEventListener("dragover", (e) => {
+        if (!hasFiles(e)) return;
+        e.preventDefault();
+      });
+
+      window.addEventListener("dragleave", (e) => {
+        if (!hasFiles(e)) return;
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0 && overlay) overlay.classList.add("hidden");
+      });
+
+      window.addEventListener("drop", (e) => {
+        dragDepth = 0;
+        if (overlay) overlay.classList.add("hidden");
+        if (!hasFiles(e)) return;
+        e.preventDefault();
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if (files && files.length) {
+          if (document.getElementById("uploadModal").classList.contains("hidden")) {
+            openUploadModal();
+          }
+          handleFilesSelected(files);
+        }
+      });
+    }
+
+    let initialBuildVersion = null;
+    async function checkForAppUpdate() {
+      try {
+        const res = await fetch(apiUrl("api/health"), { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        const ver = `${data.git_sha || ""}:${data.ui_version || ""}`;
+        if (!initialBuildVersion) {
+          initialBuildVersion = ver;
+        } else if (ver !== initialBuildVersion && !isSending && !activeUploadXhr) {
+          window.location.reload();
+        }
+      } catch {}
+    }
+
+    window.addEventListener("focus", checkForAppUpdate);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") checkForAppUpdate();
+    });
+
+    setupDragAndDrop();
+    updateModeUI();
+    Promise.all([loadSessions(), loadDocuments(), checkForAppUpdate()]);
+  </script>
+</body>
+</html>
