@@ -63,6 +63,8 @@ def _get_git_sha() -> str:
 
 
 def _git_pull_latest() -> tuple[str, str]:
+    if not (REPO_DIR / ".git").exists():
+        return "standalone", "standalone"
     old_sha = _get_git_sha()
     repo_url = DEFAULT_REPO_URL
     tok = os.environ.get("GITHUB_TOKEN")
@@ -203,18 +205,9 @@ def show_dashboard() -> None:
     def _update_ui() -> None:
         snap = _health_snapshot()
         if snap:
-            gpu = snap.get("gpu") or {}
-            gpu_txt = (
-                f"{gpu.get('gpu_name', 'GPU')} • VRAM {gpu.get('vram_allocated_gb', '?')}/{gpu.get('vram_total_gb', '?')} GB"
-                if gpu.get("cuda_available")
-                else "CPU Mode"
-            )
-            docs_n = snap.get("indexed_documents", 0)
             url = _get_proxy_url()
             status_html.value = (
                 f"<div style='padding:10px 14px;border-radius:10px;background:#18241d;border:1px solid #2e5d40;color:#e5e5e5;font-family:sans-serif;'>"
-                f"<strong style='color:#4ade80;'>● DocuSpace AI Running</strong> "
-                f"<span style='color:#a3a3a3;font-size:12px;'> | {gpu_txt} | Docs: {docs_n}</span>"
                 f"<strong style='color:#4ade80;'>● DocuSpace AI Running</strong>"
                 f"</div>"
             )
@@ -249,13 +242,17 @@ def show_dashboard() -> None:
 
     def on_launch(_=None) -> None:
         def _job() -> None:
-            print("1/4 Mounting Drive & pulling latest code...")
+            is_git = (REPO_DIR / ".git").exists()
+            print("1/4 Mounting Drive & syncing workspace..." if is_git else "1/4 Mounting Drive & preparing standalone workspace...")
             _mount_drive()
-            try:
-                _, new_sha = _git_pull_latest()
-            except Exception as exc:
-                print(f"Git pull note: {exc}")
-                new_sha = _get_git_sha()
+            if is_git:
+                try:
+                    _, new_sha = _git_pull_latest()
+                except Exception as exc:
+                    print(f"Git pull note: {exc}")
+                    new_sha = _get_git_sha()
+            else:
+                new_sha = "standalone"
             print("2/4 Checking dependencies & local model cache...")
             ensure_dependencies()
             ensure_models_cached(CACHE_DIR)
@@ -271,7 +268,8 @@ def show_dashboard() -> None:
 
     def on_refresh(_=None) -> None:
         def _job() -> None:
-            print("Pulling latest updates...")
+            is_git = (REPO_DIR / ".git").exists()
+            print("Pulling latest updates..." if is_git else "Reloading local standalone workspace...")
             _, new_sha = _git_pull_latest()
             snap = _health_snapshot()
             if snap and check_running_health(REPO_DIR, new_sha):

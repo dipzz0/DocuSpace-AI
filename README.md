@@ -115,7 +115,7 @@ You can run **DocuSpace AI** completely free on Google Colab (**T4 GPU**) in one
 ### 📓 Option A: Open Notebook Directly
 1. Click the badge at the top: [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/dipzz0/DocuSpace-AI/blob/main/DocuSpace_AI_Colab.ipynb)
 2. Go to **Runtime -> Change runtime type -> T4 GPU**.
-3. Run the single cell to launch the **Colab Control Panel**.
+3. Run **Step 1** (complete standalone setup — click **Show code** anytime to view the full codebase) and then run **Step 2** to open the **Colab Control Panel**.
 
 ### ⚡ Option B: Paste One-Click Launcher into Any Colab Cell
 
