@@ -13,21 +13,96 @@
 
 ## 📋 Table of Contents
 
-| No. | Section | What You'll Learn | Quick Jump |
-| :---: | :---: | :---: | :---: |
-| 1 | **Project Overview** | Core capabilities, dual-mode design, and key highlights | [Go ↗](#-project-overview) |
-| 2 | **How It Works (Flow Diagrams)** | Multimodal ingestion pipeline & CRAG query lifecycle | [Go ↗](#-how-it-works-flow-diagrams) |
-| 3 | **AI Models & Hardware Placement** | Complete breakdown of all models, precision & GPU/CPU allocation | [Go ↗](#-ai-models--hardware-placement) |
-| 4 | **Complete Tech Stack** | Frameworks, parsers, search engines, security & frontend libraries | [Go ↗](#-complete-tech-stack) |
-| 5 | **Quick Start (Google Colab)** | Zero-token one-click setup on free Colab T4 GPU | [Go ↗](#-quick-start-google-colab) |
-| 6 | **Colab Control Panel Buttons** | Guide to all interactive launcher, update & recovery controls | [Go ↗](#-colab-control-panel-buttons) |
-| 7 | **DocuSpace AI Interface & Features** | Complete guide to chat modes, viewer, bulk select & Recently Deleted | [Go ↗](#-docuspace-ai-interface--features) |
-| 8 | **Security, Privacy & Guardrails** | 5-layer defense-in-depth, PII redaction & anti-hallucination gates | [Go ↗](#-security-privacy--guardrails) |
-| 9 | **Project Structure** | Repository directory layout and module responsibilities | [Go ↗](#-project-structure) |
-| 10 | **Configuration & Tuning** | Customizable `RAG_*` environment variables | [Go ↗](#-configuration--tuning) |
-| 11 | **Running Tests** | Automated unit, ingestion, security & API test suite | [Go ↗](#-running-tests) |
-| 12 | **Troubleshooting & FAQ** | Common Colab GPU, lock, cache, and upload fixes | [Go ↗](#-troubleshooting--faq) |
-| 13 | **License** | Open-source MIT license | [Go ↗](#-license) |
+<table>
+  <thead>
+    <tr>
+      <th align="center">No.</th>
+      <th align="center">Section</th>
+      <th align="center">What You'll Learn</th>
+      <th align="center">Quick Jump</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="left">1</td>
+      <td align="left"><strong>Project Overview</strong></td>
+      <td align="left">Core capabilities, dual-mode design, and key highlights</td>
+      <td align="left"><a href="#-project-overview">Go ↗</a></td>
+    </tr>
+    <tr>
+      <td align="left">2</td>
+      <td align="left"><strong>How It Works (Flow Diagrams)</strong></td>
+      <td align="left">Multimodal ingestion pipeline &amp; CRAG query lifecycle</td>
+      <td align="left"><a href="#-how-it-works-flow-diagrams">Go ↗</a></td>
+    </tr>
+    <tr>
+      <td align="left">3</td>
+      <td align="left"><strong>AI Models &amp; Hardware Placement</strong></td>
+      <td align="left">Complete breakdown of all models, precision &amp; GPU/CPU allocation</td>
+      <td align="left"><a href="#-ai-models--hardware-placement">Go ↗</a></td>
+    </tr>
+    <tr>
+      <td align="left">4</td>
+      <td align="left"><strong>Complete Tech Stack</strong></td>
+      <td align="left">Frameworks, parsers, search engines, security &amp; frontend libraries</td>
+      <td align="left"><a href="#-complete-tech-stack">Go ↗</a></td>
+    </tr>
+    <tr>
+      <td align="left">5</td>
+      <td align="left"><strong>Quick Start (Google Colab)</strong></td>
+      <td align="left">Self-contained Colab notebook &amp; local Git clone launch</td>
+      <td align="left"><a href="#-quick-start-google-colab">Go ↗</a></td>
+    </tr>
+    <tr>
+      <td align="left">6</td>
+      <td align="left"><strong>Colab Control Panel Buttons</strong></td>
+      <td align="left">Guide to all interactive launcher, update &amp; recovery controls</td>
+      <td align="left"><a href="#-colab-control-panel-buttons">Go ↗</a></td>
+    </tr>
+    <tr>
+      <td align="left">7</td>
+      <td align="left"><strong>DocuSpace AI Interface &amp; Features</strong></td>
+      <td align="left">Complete guide to chat modes, viewer, bulk select &amp; Recently Deleted</td>
+      <td align="left"><a href="#-docuspace-ai-interface--features">Go ↗</a></td>
+    </tr>
+    <tr>
+      <td align="left">8</td>
+      <td align="left"><strong>Security, Privacy &amp; Guardrails</strong></td>
+      <td align="left">5-layer defense-in-depth, PII redaction &amp; anti-hallucination gates</td>
+      <td align="left"><a href="#-security-privacy--guardrails">Go ↗</a></td>
+    </tr>
+    <tr>
+      <td align="left">9</td>
+      <td align="left"><strong>Project Structure</strong></td>
+      <td align="left">Repository directory layout and module responsibilities</td>
+      <td align="left"><a href="#-project-structure">Go ↗</a></td>
+    </tr>
+    <tr>
+      <td align="left">10</td>
+      <td align="left"><strong>Configuration &amp; Tuning</strong></td>
+      <td align="left">Customizable <code>RAG_*</code> environment variables</td>
+      <td align="left"><a href="#-configuration--tuning">Go ↗</a></td>
+    </tr>
+    <tr>
+      <td align="left">11</td>
+      <td align="left"><strong>Running Tests</strong></td>
+      <td align="left">Automated unit, ingestion, security &amp; API test suite</td>
+      <td align="left"><a href="#-running-tests">Go ↗</a></td>
+    </tr>
+    <tr>
+      <td align="left">12</td>
+      <td align="left"><strong>Troubleshooting &amp; FAQ</strong></td>
+      <td align="left">Common Colab GPU, lock, cache, and upload fixes</td>
+      <td align="left"><a href="#-troubleshooting--faq">Go ↗</a></td>
+    </tr>
+    <tr>
+      <td align="left">13</td>
+      <td align="left"><strong>License</strong></td>
+      <td align="left">Open-source MIT license</td>
+      <td align="left"><a href="#-license">Go ↗</a></td>
+    </tr>
+  </tbody>
+</table>
 
 ---
 
@@ -44,7 +119,7 @@
 
 ---
 
-## ⚙️ How It Works (Flow Diagrams)
+## 🔄 How It Works (Flow Diagrams)
 
 ### 📥 Multimodal Document Ingestion Flow
 
@@ -63,7 +138,7 @@ flowchart LR
     Clean --> Batch["Batched BGE-M3 Embeddings -> Qdrant + BM25"]
 ```
 
-### 🔄 Query Routing & Document Lifecycle
+### 🔁 Query Routing & Document Lifecycle
 
 ```mermaid
 stateDiagram-v2
@@ -80,31 +155,119 @@ stateDiagram-v2
 
 DocuSpace AI is engineered to fit comfortably inside a single **16 GB T4 GPU** (~7.3–9.5 GB VRAM allocated) by offloading non-generation security/layout models to CPU and moving the Vision model on-demand:
 
-| Component | Model ID | Precision / Runtime | Device | Purpose |
-| :---: | :---: | :---: | :---: | :---: |
-| **Chat & RAG LLM** | `unsloth/Qwen3-8B-unsloth-bnb-4bit` | 4-bit NF4 + FP16 compute (`sdpa`) | **GPU** | Streaming answers, query rewriting, grounded RAG synthesis |
-| **Dense Embeddings** | `BAAI/bge-m3` | FP16 (1024-dim vectors) | **GPU** | Semantic similarity retrieval in Qdrant |
-| **Cross-Encoder Reranker** | `BAAI/bge-reranker-v2-m3` | FP16 (sigmoid scoring) | **GPU** | Deep query-chunk relevance re-scoring & hallucination gating |
-| **Vision Language Model** | `HuggingFaceTB/SmolVLM-500M-Instruct` | FP16 (on-demand load/offload) | **GPU -> CPU** | Visual understanding of charts, photos & scanned pages |
-| **Prompt Injection Guard** | `protectai/deberta-v3-base-prompt-injection-v2` | Sequence Classification | **CPU** | Detects adversarial jailbreaks & indirect document injections |
-| **OCR & PDF Layout** | `Docling` + `RapidOCR` (ONNX) | CPU / ONNXRuntime | **CPU** | Table structure extraction & scanned image/PDF text OCR |
-| **PII Engine** | `Microsoft Presidio` + `en_core_web_sm` | NLP + Regex | **CPU** | Masks emails, phones, API keys, Aadhaar, PAN, SSN, cards |
+<table>
+  <thead>
+    <tr>
+      <th align="center">Component</th>
+      <th align="center">Model ID</th>
+      <th align="center">Precision / Runtime</th>
+      <th align="center">Device</th>
+      <th align="center">Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="left"><strong>Chat &amp; RAG LLM</strong></td>
+      <td align="left"><code>unsloth/Qwen3-8B-unsloth-bnb-4bit</code></td>
+      <td align="left">4-bit NF4 + FP16 compute (<code>sdpa</code>)</td>
+      <td align="left"><strong>GPU</strong></td>
+      <td align="left">Streaming answers, query rewriting, grounded RAG synthesis</td>
+    </tr>
+    <tr>
+      <td align="left"><strong>Dense Embeddings</strong></td>
+      <td align="left"><code>BAAI/bge-m3</code></td>
+      <td align="left">FP16 (1024-dim vectors)</td>
+      <td align="left"><strong>GPU</strong></td>
+      <td align="left">Semantic similarity retrieval in Qdrant</td>
+    </tr>
+    <tr>
+      <td align="left"><strong>Cross-Encoder Reranker</strong></td>
+      <td align="left"><code>BAAI/bge-reranker-v2-m3</code></td>
+      <td align="left">FP16 (sigmoid scoring)</td>
+      <td align="left"><strong>GPU</strong></td>
+      <td align="left">Deep query-chunk relevance re-scoring &amp; hallucination gating</td>
+    </tr>
+    <tr>
+      <td align="left"><strong>Vision Language Model</strong></td>
+      <td align="left"><code>HuggingFaceTB/SmolVLM-500M-Instruct</code></td>
+      <td align="left">FP16 (on-demand load/offload)</td>
+      <td align="left"><strong>GPU -&gt; CPU</strong></td>
+      <td align="left">Visual understanding of charts, photos &amp; scanned pages</td>
+    </tr>
+    <tr>
+      <td align="left"><strong>Prompt Injection Guard</strong></td>
+      <td align="left"><code>protectai/deberta-v3-base-prompt-injection-v2</code></td>
+      <td align="left">Sequence Classification</td>
+      <td align="left"><strong>CPU</strong></td>
+      <td align="left">Detects adversarial jailbreaks &amp; indirect document injections</td>
+    </tr>
+    <tr>
+      <td align="left"><strong>OCR &amp; PDF Layout</strong></td>
+      <td align="left"><code>Docling</code> + <code>RapidOCR</code> (ONNX)</td>
+      <td align="left">CPU / ONNXRuntime</td>
+      <td align="left"><strong>CPU</strong></td>
+      <td align="left">Table structure extraction &amp; scanned image/PDF text OCR</td>
+    </tr>
+    <tr>
+      <td align="left"><strong>PII Engine</strong></td>
+      <td align="left"><code>Microsoft Presidio</code> + <code>en_core_web_sm</code></td>
+      <td align="left">NLP + Regex</td>
+      <td align="left"><strong>CPU</strong></td>
+      <td align="left">Masks emails, phones, API keys, Aadhaar, PAN, SSN, cards</td>
+    </tr>
+  </tbody>
+</table>
 
 ---
 
-## 🛠️ Complete Tech Stack
+## 🧰 Complete Tech Stack
 
-| Layer | Technologies |
-| :---: | :---: |
-| **API & Streaming Server** | `FastAPI`, `Uvicorn`, `Pydantic`, Async `asyncio.Queue` SSE Token Coalescer |
-| **Workflow & State** | `LangGraph` (`StateGraph` 10-node CRAG graph), `SessionStore` (cached JSON) |
-| **Vector & Lexical Search** | `Qdrant` (local persistent COSINE index), `rank-bm25` (`BM25Okapi`), Reciprocal Rank Fusion |
-| **Document Parsing** | `Docling`, `RapidOCR`, `pdfplumber`, `python-docx`, `python-pptx`, `pandas`, `openpyxl`, `BeautifulSoup4`, `Pillow` |
-| **AI & Quantization** | `PyTorch`, `Transformers`, `bitsandbytes`, `SentenceTransformers` |
-| **Security & Guardrails** | `Presidio Analyzer/Anonymizer`, `spaCy`, `DeBERTa-v3`, Custom Regex Guards |
-| **Frontend UI** | Single-file `HTML5`, `Tailwind CSS`, `marked.js`, `highlight.js` (zero build step) |
-| **Colab Control Panel** | `ipywidgets`, Google Colab Proxy & Google Drive persistence |
-| **Testing** | `pytest`, FastAPI `TestClient`, built-in RAG evaluation suite |
+<table>
+  <thead>
+    <tr>
+      <th align="center">Layer</th>
+      <th align="center">Technologies</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="left"><strong>API &amp; Streaming Server</strong></td>
+      <td align="left"><code>FastAPI</code>, <code>Uvicorn</code>, <code>Pydantic</code>, Async <code>asyncio.Queue</code> SSE Token Coalescer</td>
+    </tr>
+    <tr>
+      <td align="left"><strong>Workflow &amp; State</strong></td>
+      <td align="left"><code>LangGraph</code> (<code>StateGraph</code> 10-node CRAG graph), <code>SessionStore</code> (cached JSON)</td>
+    </tr>
+    <tr>
+      <td align="left"><strong>Vector &amp; Lexical Search</strong></td>
+      <td align="left"><code>Qdrant</code> (local persistent COSINE index), <code>rank-bm25</code> (<code>BM25Okapi</code>), Reciprocal Rank Fusion</td>
+    </tr>
+    <tr>
+      <td align="left"><strong>Document Parsing</strong></td>
+      <td align="left"><code>Docling</code>, <code>RapidOCR</code>, <code>pdfplumber</code>, <code>python-docx</code>, <code>python-pptx</code>, <code>pandas</code>, <code>openpyxl</code>, <code>BeautifulSoup4</code>, <code>Pillow</code></td>
+    </tr>
+    <tr>
+      <td align="left"><strong>AI &amp; Quantization</strong></td>
+      <td align="left"><code>PyTorch</code>, <code>Transformers</code>, <code>bitsandbytes</code>, <code>SentenceTransformers</code></td>
+    </tr>
+    <tr>
+      <td align="left"><strong>Security &amp; Guardrails</strong></td>
+      <td align="left"><code>Presidio Analyzer/Anonymizer</code>, <code>spaCy</code>, <code>DeBERTa-v3</code>, Custom Regex Guards</td>
+    </tr>
+    <tr>
+      <td align="left"><strong>Frontend UI</strong></td>
+      <td align="left">Single-file <code>HTML5</code>, <code>Tailwind CSS</code>, <code>marked.js</code>, <code>highlight.js</code> (zero build step)</td>
+    </tr>
+    <tr>
+      <td align="left"><strong>Colab Control Panel</strong></td>
+      <td align="left"><code>ipywidgets</code>, Google Colab Proxy &amp; Google Drive persistence</td>
+    </tr>
+    <tr>
+      <td align="left"><strong>Testing</strong></td>
+      <td align="left"><code>pytest</code>, FastAPI <code>TestClient</code>, built-in RAG evaluation suite</td>
+    </tr>
+  </tbody>
+</table>
 
 ---
 
@@ -132,21 +295,50 @@ uvicorn app.server:app --host 0.0.0.0 --port 8000
 
 ---
 
-## 🎛️ Colab Control Panel Buttons
+## 🎯 Colab Control Panel Buttons
 
 Running `colab_dashboard.show_dashboard()` displays an interactive widget dashboard right inside Colab without blocking the cell:
 
-| Control Button | Action | When to Use |
-| :---: | :---: | :---: |
-| **Launch / Start** | Mounts Google Drive, ensures packages & model cache, stops stale processes, starts `uvicorn` in background, and displays the clickable **`Open DocuSpace AI UI`** link. | Starting your workspace in a fresh or stopped session. |
-| **Refresh & Update** | Pulls latest commits from GitHub. Hot-reloads if only UI changed; restarts backend cleanly if Python code changed. Your open UI tab auto-refreshes when focused. | Getting the latest UI/backend updates cleanly. |
-| **Fix GPU & Locks** | Kills zombie port `8000` / GPU processes, clears stale `qdrant_db/.lock`, checks `nvidia-smi` free VRAM, verifies cache, and restarts cleanly. | Fixing CUDA OOM errors or locked database states in 1 click. |
-| **Run Tests** | Runs `pytest -q tests/test_pipeline.py` and displays pass/fail logs inside the dashboard. | Verifying ingestion, retrieval, CRUD, trash & security guards. |
-| **Stop Server** | Terminates the server and releases all GPU VRAM cleanly. | Freeing GPU memory without restarting the Colab runtime. |
+<table>
+  <thead>
+    <tr>
+      <th align="center">Control Button</th>
+      <th align="center">Action</th>
+      <th align="center">When to Use</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="left"><strong>Launch / Start</strong></td>
+      <td align="left">Mounts Google Drive, ensures packages &amp; model cache, stops stale processes, starts <code>uvicorn</code> in background, and displays the clickable <strong><code>Open DocuSpace AI UI</code></strong> link.</td>
+      <td align="left">Starting your workspace in a fresh or stopped session.</td>
+    </tr>
+    <tr>
+      <td align="left"><strong>Refresh &amp; Update</strong></td>
+      <td align="left">Pulls latest commits from GitHub (or reloads standalone files). Hot-reloads UI if only HTML changed; restarts backend cleanly if Python changed.</td>
+      <td align="left">Getting the latest UI/backend updates cleanly.</td>
+    </tr>
+    <tr>
+      <td align="left"><strong>Fix GPU &amp; Locks</strong></td>
+      <td align="left">Kills zombie port <code>8000</code> / GPU processes, clears stale <code>qdrant_db/.lock</code>, checks <code>nvidia-smi</code> free VRAM, verifies cache, and restarts cleanly.</td>
+      <td align="left">Fixing CUDA OOM errors or locked database states in 1 click.</td>
+    </tr>
+    <tr>
+      <td align="left"><strong>Run Tests</strong></td>
+      <td align="left">Runs <code>pytest -q tests/test_pipeline.py</code> and displays pass/fail logs inside the dashboard.</td>
+      <td align="left">Verifying ingestion, retrieval, CRUD, trash &amp; security guards.</td>
+    </tr>
+    <tr>
+      <td align="left"><strong>Stop Server</strong></td>
+      <td align="left">Terminates the server and releases all GPU VRAM cleanly.</td>
+      <td align="left">Freeing GPU memory without restarting the Colab runtime.</td>
+    </tr>
+  </tbody>
+</table>
 
 ---
 
-## 🖥️ DocuSpace AI Interface & Features
+## 💻 DocuSpace AI Interface & Features
 
 ### 💬 Top Bar & Chat Workspace
 - **Mode Switch (`Chat with files` pill):** Toggle between **General Chat** (pure LLM conversation, isolated from file history) and **Chat with files** (strictly document-grounded RAG). Switching back from file chat to General Chat isolates history automatically so the assistant never gets stuck in prior document context.
@@ -158,13 +350,34 @@ Running `colab_dashboard.show_dashboard()` displays an interactive widget dashbo
 ### 📂 Sidebar Management (`Chats`, `Files`, `Recently Deleted`)
 Every sidebar section supports full management with clean in-app confirmation modals before any deletion:
 
-| Section | Single-Item Actions | Bulk & Safety Controls |
-| :---: | :---: | :---: |
-| **Chats** | Open, **Rename**, **Delete** (with confirmation) | **Select** (multi-checkbox), **All**, **Delete (N)**, **Delete All** |
-| **Files** | **View** (Original + AI Text), **Download**, **Rename**, **Delete** (soft-delete), **Select for chat** | **Select** (multi-checkbox), **All**, **Delete (N)**, **Delete All** |
-| **Recently Deleted** | **View** (Original + AI Text), **Download**, **Rename**, **Recover** (restores to Qdrant + BM25), **Delete Forever** | Collapsible count badge, **Select**, **All**, **Recover (N)**, **Delete (N)**, **Delete All** |
+<table>
+  <thead>
+    <tr>
+      <th align="center">Section</th>
+      <th align="center">Single-Item Actions</th>
+      <th align="center">Bulk &amp; Safety Controls</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="left"><strong>Chats</strong></td>
+      <td align="left">Open, <strong>Rename</strong>, <strong>Delete</strong> (with confirmation)</td>
+      <td align="left"><strong>Select</strong> (multi-checkbox), <strong>All</strong>, <strong>Delete (N)</strong>, <strong>Delete All</strong></td>
+    </tr>
+    <tr>
+      <td align="left"><strong>Files</strong></td>
+      <td align="left"><strong>View</strong> (Original + AI Text), <strong>Download</strong>, <strong>Rename</strong>, <strong>Delete</strong> (soft-delete), <strong>Select for chat</strong></td>
+      <td align="left"><strong>Select</strong> (multi-checkbox), <strong>All</strong>, <strong>Delete (N)</strong>, <strong>Delete All</strong></td>
+    </tr>
+    <tr>
+      <td align="left"><strong>Recently Deleted</strong></td>
+      <td align="left"><strong>View</strong> (Original + AI Text), <strong>Download</strong>, <strong>Rename</strong>, <strong>Recover</strong> (restores to Qdrant + BM25), <strong>Delete Forever</strong></td>
+      <td align="left">Collapsible count badge, <strong>Select</strong>, <strong>All</strong>, <strong>Recover (N)</strong>, <strong>Delete (N)</strong>, <strong>Delete All</strong></td>
+    </tr>
+  </tbody>
+</table>
 
-### 🖼️ Original File Preview Viewer (`Original` | `AI Text`)
+### 📄 Original File Preview Viewer (`Original` | `AI Text`)
 Clicking **View** on any active or deleted file opens the rich preview modal:
 - **Images (`.png`, `.jpg`, `.jpeg`, `.webp`, `.bmp`, `.tiff`):** Displays the actual uploaded image inline via `/api/documents/{doc_id}/raw`.
 - **PDF & HTML:** Renders directly inside an embedded frame (HTML preview runs inside a sandboxed `<iframe>`).
@@ -174,7 +387,7 @@ Clicking **View** on any active or deleted file opens the rich preview modal:
 
 ---
 
-## 🛡️ Security, Privacy & Guardrails
+## 🔒 Security, Privacy & Guardrails
 
 DocuSpace AI enforces a **5-layer defense-in-depth architecture** ([app/security.py](app/security.py)):
 
@@ -206,7 +419,7 @@ DocuSpace-AI/
 │   └── test_pipeline.py     # Pytest suite (PII, RBAC, SSRF, RRF, tables, CRUD, trash, shield)
 ├── colab_dashboard.py       # Interactive ipywidgets Colab Control Panel (5 action buttons)
 ├── launch_colab.py          # CLI/one-click Colab server bootstrapper & process cleanup
-├── DocuSpace_AI_Colab.ipynb # Ready-to-run Colab notebook with one-click launcher cell
+├── DocuSpace_AI_Colab.ipynb # Self-contained Colab notebook (Step 1 Setup + Step 2 Control Panel)
 ├── requirements.txt         # Python package requirements
 ├── LICENSE                  # MIT License
 └── README.md                # Documentation
@@ -218,21 +431,82 @@ DocuSpace-AI/
 
 All parameters in [app/config.py](app/config.py) can be overridden via environment variables:
 
-| Environment Variable | Default | Description |
-| :---: | :---: | :---: |
-| `RAG_BASE_DIR` | Drive / `./rag_workspace` | Directory storing `docs/`, `qdrant_db/`, `bm25_index/`, `chats/`, `logs/` |
-| `RAG_LLM_MODEL` | `unsloth/Qwen3-8B-unsloth-bnb-4bit` | Hugging Face 4-bit causal LLM ID |
-| `RAG_EMBED_MODEL` | `BAAI/bge-m3` | Dense embedding model ID |
-| `RAG_RERANK_MODEL` | `BAAI/bge-reranker-v2-m3` | Cross-encoder reranker model ID |
-| `RAG_VLM_MODEL` | `HuggingFaceTB/SmolVLM-500M-Instruct` | Vision model for image analysis |
-| `RAG_DENSE_TOP_K` | `18` | Top semantic matches fetched from Qdrant |
-| `RAG_BM25_TOP_K` | `18` | Top keyword matches fetched from BM25 |
-| `RAG_RRF_TOP_K` | `15` | Candidates kept after RRF fusion before reranking |
-| `RAG_RERANK_TOP_K` | `5` | Final chunks passed to generation on focused queries |
-| `RAG_RERANK_MIN_SCORE` | `0.06` | Minimum normalized reranker confidence before abstaining |
-| `RAG_MAX_CONTEXT_CHARS` | `10500` | Maximum context budget (used in full for overview/table queries) |
-| `RAG_MAX_NEW_TOKENS` | `512` | Maximum tokens generated per response |
-| `RAG_MOCK_MODE` | `0` | Set to `1` to run UI/API/tests on CPU without downloading GPU models |
+<table>
+  <thead>
+    <tr>
+      <th align="center">Environment Variable</th>
+      <th align="center">Default</th>
+      <th align="center">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="left"><code>RAG_BASE_DIR</code></td>
+      <td align="left">Drive / <code>./rag_workspace</code></td>
+      <td align="left">Directory storing <code>docs/</code>, <code>qdrant_db/</code>, <code>bm25_index/</code>, <code>chats/</code>, <code>logs/</code></td>
+    </tr>
+    <tr>
+      <td align="left"><code>RAG_LLM_MODEL</code></td>
+      <td align="left"><code>unsloth/Qwen3-8B-unsloth-bnb-4bit</code></td>
+      <td align="left">Hugging Face 4-bit causal LLM ID</td>
+    </tr>
+    <tr>
+      <td align="left"><code>RAG_EMBED_MODEL</code></td>
+      <td align="left"><code>BAAI/bge-m3</code></td>
+      <td align="left">Dense embedding model ID</td>
+    </tr>
+    <tr>
+      <td align="left"><code>RAG_RERANK_MODEL</code></td>
+      <td align="left"><code>BAAI/bge-reranker-v2-m3</code></td>
+      <td align="left">Cross-encoder reranker model ID</td>
+    </tr>
+    <tr>
+      <td align="left"><code>RAG_VLM_MODEL</code></td>
+      <td align="left"><code>HuggingFaceTB/SmolVLM-500M-Instruct</code></td>
+      <td align="left">Vision model for image analysis</td>
+    </tr>
+    <tr>
+      <td align="left"><code>RAG_DENSE_TOP_K</code></td>
+      <td align="left"><code>18</code></td>
+      <td align="left">Top semantic matches fetched from Qdrant</td>
+    </tr>
+    <tr>
+      <td align="left"><code>RAG_BM25_TOP_K</code></td>
+      <td align="left"><code>18</code></td>
+      <td align="left">Top keyword matches fetched from BM25</td>
+    </tr>
+    <tr>
+      <td align="left"><code>RAG_RRF_TOP_K</code></td>
+      <td align="left"><code>15</code></td>
+      <td align="left">Candidates kept after RRF fusion before reranking</td>
+    </tr>
+    <tr>
+      <td align="left"><code>RAG_RERANK_TOP_K</code></td>
+      <td align="left"><code>5</code></td>
+      <td align="left">Final chunks passed to generation on focused queries</td>
+    </tr>
+    <tr>
+      <td align="left"><code>RAG_RERANK_MIN_SCORE</code></td>
+      <td align="left"><code>0.06</code></td>
+      <td align="left">Minimum normalized reranker confidence before abstaining</td>
+    </tr>
+    <tr>
+      <td align="left"><code>RAG_MAX_CONTEXT_CHARS</code></td>
+      <td align="left"><code>10500</code></td>
+      <td align="left">Maximum context budget (used in full for overview/table queries)</td>
+    </tr>
+    <tr>
+      <td align="left"><code>RAG_MAX_NEW_TOKENS</code></td>
+      <td align="left"><code>512</code></td>
+      <td align="left">Maximum tokens generated per response</td>
+    </tr>
+    <tr>
+      <td align="left"><code>RAG_MOCK_MODE</code></td>
+      <td align="left"><code>0</code></td>
+      <td align="left">Set to <code>1</code> to run UI/API/tests on CPU without downloading GPU models</td>
+    </tr>
+  </tbody>
+</table>
 
 ---
 
@@ -250,7 +524,7 @@ Or click **`Run Tests`** directly inside the Colab Control Panel.
 
 ## 🔧 Troubleshooting & FAQ
 
-- **`CUDA out of memory` when restarting server:** Click **`Fix GPU & Locks`** in the Colab Control Panel (it terminates lingering `app.server:app` / port `8000` processes and frees GPU VRAM). If another notebook cell holds GPU memory, do **Runtime -> Restart session** once and run the launcher cell again (`/content/hf_cache` remains intact).
+- **`CUDA out of memory` when restarting server:** Click **`Fix GPU & Locks`** in the Colab Control Panel (it terminates lingering `app.server:app` / port `8000` processes and frees GPU VRAM). If another notebook cell holds GPU memory, do **Runtime -> Restart session** once and re-run Step 1 & Step 2 (`/content/hf_cache` remains intact).
 - **Why does initial Colab startup take ~3–4 minutes?** Google Colab assigns fresh ephemeral VMs after idle disconnects, so dependencies and model weights (~12–14 GB) must be cached once per new VM. Re-launching inside an active runtime skips downloads completely and boots from local cache.
 - **How do I re-index an existing PDF after upgrading table/overview chunking?** Open the file menu in the sidebar -> **Delete** -> **Delete Forever** in Recently Deleted, then re-upload the file once so it indexes with the updated `Document Overview` structure.
 - **Can I test the UI and security features without a GPU?** Yes — set `RAG_MOCK_MODE=1` and launch `uvicorn app.server:app --port 8000` to test all upload, viewer, trash, and guard features on CPU.
