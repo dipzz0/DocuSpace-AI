@@ -11,28 +11,27 @@
 
 ---
 
-## Table of Contents
+## 📋 Table of Contents
 
-| # | Section | Description |
-| :-: | :--- | :--- |
-| 1 | [Project Overview](#1-project-overview) | Core capabilities, dual-mode design, and key highlights |
-| 2 | [System Architecture Diagram](#2-system-architecture-diagram) | High-level visual architecture across UI, Security, Retrieval & LLM |
-| 3 | [How It Works (Flow Diagrams)](#3-how-it-works-flow-diagrams) | Multimodal ingestion pipeline & CRAG query lifecycle |
-| 4 | [AI Models & Hardware Placement](#4-ai-models--hardware-placement) | Complete breakdown of all models, precision & GPU/CPU allocation |
-| 5 | [Complete Tech Stack](#5-complete-tech-stack) | Frameworks, parsers, search engines, security & frontend libraries |
-| 6 | [Quick Start (Google Colab)](#6-quick-start-google-colab) | Zero-token one-click setup on free Colab T4 GPU |
-| 7 | [Colab Control Panel Buttons](#7-colab-control-panel-buttons) | Guide to all interactive launcher, update & recovery controls |
-| 8 | [DocuSpace AI Interface & Features](#8-docuspace-ai-interface--features) | Complete guide to chat modes, viewer, bulk select & Recently Deleted |
-| 9 | [Security, Privacy & Guardrails](#9-security-privacy--guardrails) | 5-layer defense-in-depth, PII redaction & anti-hallucination gates |
-| 10 | [Project Structure](#10-project-structure) | Repository directory layout and module responsibilities |
-| 11 | [Configuration & Tuning](#11-configuration--tuning) | Customizable `RAG_*` environment variables |
-| 12 | [Running Tests](#12-running-tests) | Automated unit, ingestion, security & API test suite |
-| 13 | [Troubleshooting & FAQ](#13-troubleshooting--faq) | Common Colab GPU, lock, cache, and upload fixes |
-| 14 | [License](#14-license) | Open-source MIT license |
+| No. | Section | What You'll Learn | Quick Jump |
+| :-: | :--- | :--- | :---: |
+| 1 | ✨ **Project Overview** | Core capabilities, dual-mode design, and key highlights | [Go ↗](#-project-overview) |
+| 2 | ⚙️ **How It Works (Flow Diagrams)** | Multimodal ingestion pipeline & CRAG query lifecycle | [Go ↗](#-how-it-works-flow-diagrams) |
+| 3 | 🧠 **AI Models & Hardware Placement** | Complete breakdown of all models, precision & GPU/CPU allocation | [Go ↗](#-ai-models--hardware-placement) |
+| 4 | 🛠️ **Complete Tech Stack** | Frameworks, parsers, search engines, security & frontend libraries | [Go ↗](#-complete-tech-stack) |
+| 5 | 🚀 **Quick Start (Google Colab)** | Zero-token one-click setup on free Colab T4 GPU | [Go ↗](#-quick-start-google-colab) |
+| 6 | 🎛️ **Colab Control Panel Buttons** | Guide to all interactive launcher, update & recovery controls | [Go ↗](#-colab-control-panel-buttons) |
+| 7 | 🖥️ **DocuSpace AI Interface & Features** | Complete guide to chat modes, viewer, bulk select & Recently Deleted | [Go ↗](#-docuspace-ai-interface--features) |
+| 8 | 🛡️ **Security, Privacy & Guardrails** | 5-layer defense-in-depth, PII redaction & anti-hallucination gates | [Go ↗](#-security-privacy--guardrails) |
+| 9 | 📁 **Project Structure** | Repository directory layout and module responsibilities | [Go ↗](#-project-structure) |
+| 10 | ⚡ **Configuration & Tuning** | Customizable `RAG_*` environment variables | [Go ↗](#-configuration--tuning) |
+| 11 | 🧪 **Running Tests** | Automated unit, ingestion, security & API test suite | [Go ↗](#-running-tests) |
+| 12 | 🔧 **Troubleshooting & FAQ** | Common Colab GPU, lock, cache, and upload fixes | [Go ↗](#-troubleshooting--faq) |
+| 13 | 📜 **License** | Open-source MIT license | [Go ↗](#-license) |
 
 ---
 
-## 1. Project Overview
+## ✨ Project Overview
 
 **DocuSpace AI** is a self-hosted, privacy-first AI workspace that seamlessly switches between **General AI Chat** and **Document-Grounded Enterprise RAG** inside a single conversation thread:
 
@@ -45,46 +44,9 @@
 
 ---
 
-## 2. System Architecture Diagram
+## ⚙️ How It Works (Flow Diagrams)
 
-```mermaid
-flowchart TB
-    User["User Browser (DocuSpace AI SaaS UI)"] -->|SSE Stream / REST POST| Server["FastAPI Backend (app/server.py)"]
-
-    subgraph SecurityInput["Layer 1: Input Security & Isolation"]
-        Probe["Identity & Architecture Shield"]
-        InjGuard["DeBERTa-v3 + Heuristic Injection Guard"]
-        PII["Presidio + Regex PII Redactor"]
-    end
-
-    Server --> Probe --> InjGuard --> PII
-
-    PII -->|"Chat with files: OFF"| NormalMode["General Chat Stream (Qwen3-8B)"]
-    PII -->|"Chat with files: ON"| Router["Query Router (app/graph.py)"]
-
-    subgraph RetrievalEngine["Layer 2: Hybrid Enterprise RAG (app/retrieval.py)"]
-        Router -->|"Overview / Count / List Query"| Overview["Full-Doc Overview Sampler"]
-        Router -->|"Specific Query"| Hybrid["Dense Qdrant (BGE-M3) + Sparse BM25"]
-        Hybrid --> RRF["Reciprocal Rank Fusion (RRF k=60)"]
-        RRF --> Rerank["BGE-Reranker-v2-M3 + Neighbor Expansion"]
-        Overview --> Gate{"Relevance & Grounding Gate"}
-        Rerank --> Gate
-    end
-
-    Gate -->|"Score < Threshold / No Docs"| Abstain["Safe Abstention Response"]
-    Gate -->|"Grounded Context"| RAGGen["Qwen3-8B 4-bit Generator (<untrusted_context>)"]
-
-    NormalMode --> OutGuard["Layer 3: Output Security Filter & Citation Sanitizer"]
-    RAGGen --> OutGuard
-    Abstain --> OutGuard
-    OutGuard -->|Token Stream + Evidence| User
-```
-
----
-
-## 3. How It Works (Flow Diagrams)
-
-### A. Multimodal Document Ingestion Flow
+### 📥 Multimodal Document Ingestion Flow
 
 ```mermaid
 flowchart LR
@@ -101,7 +63,7 @@ flowchart LR
     Clean --> Batch["Batched BGE-M3 Embeddings -> Qdrant + BM25"]
 ```
 
-### B. Query Routing & Document Lifecycle
+### 🔄 Query Routing & Document Lifecycle
 
 ```mermaid
 stateDiagram-v2
@@ -114,7 +76,7 @@ stateDiagram-v2
 
 ---
 
-## 4. AI Models & Hardware Placement
+## 🧠 AI Models & Hardware Placement
 
 DocuSpace AI is engineered to fit comfortably inside a single **16 GB T4 GPU** (~7.3–9.5 GB VRAM allocated) by offloading non-generation security/layout models to CPU and moving the Vision model on-demand:
 
@@ -130,7 +92,7 @@ DocuSpace AI is engineered to fit comfortably inside a single **16 GB T4 GPU** (
 
 ---
 
-## 5. Complete Tech Stack
+## 🛠️ Complete Tech Stack
 
 | Layer | Technologies |
 | :--- | :--- |
@@ -146,16 +108,16 @@ DocuSpace AI is engineered to fit comfortably inside a single **16 GB T4 GPU** (
 
 ---
 
-## 6. Quick Start (Google Colab)
+## 🚀 Quick Start (Google Colab)
 
 You can run **DocuSpace AI** completely free on Google Colab (**T4 GPU**) in one click — no external API keys required.
 
-### Option A: Open Notebook Directly
+### 📓 Option A: Open Notebook Directly
 1. Click the badge at the top: [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/dipzz0/DocuSpace-AI/blob/main/DocuSpace_AI_Colab.ipynb)
 2. Go to **Runtime -> Change runtime type -> T4 GPU**.
 3. Run the single cell to launch the **Colab Control Panel**.
 
-### Option B: Paste One-Click Launcher into Any Colab Cell
+### ⚡ Option B: Paste One-Click Launcher into Any Colab Cell
 
 ```python
 import subprocess, sys
@@ -182,7 +144,7 @@ colab_dashboard.show_dashboard()
 
 ---
 
-## 7. Colab Control Panel Buttons
+## 🎛️ Colab Control Panel Buttons
 
 Running `colab_dashboard.show_dashboard()` displays an interactive widget dashboard right inside Colab without blocking the cell:
 
@@ -196,16 +158,16 @@ Running `colab_dashboard.show_dashboard()` displays an interactive widget dashbo
 
 ---
 
-## 8. DocuSpace AI Interface & Features
+## 🖥️ DocuSpace AI Interface & Features
 
-### Top Bar & Chat Workspace
+### 💬 Top Bar & Chat Workspace
 - **Mode Switch (`Chat with files` pill):** Toggle between **General Chat** (pure LLM conversation, isolated from file history) and **Chat with files** (strictly document-grounded RAG). Switching back from file chat to General Chat isolates history automatically so the assistant never gets stuck in prior document context.
 - **Document Picker (`All files` dropdown):** Select one or multiple specific documents to scope retrieval, or query across all active files.
 - **Smart Upload & Drag-and-Drop:** Drop files anywhere on the window (or click `+` / `+ Add`). Uploading files in General Chat automatically switches **`Chat with files` ON** and selects your newly uploaded file(s). Closing or clicking `Cancel` mid-upload opens a **`Cancel Upload?` (`Continue` vs `Cancel Upload`)** confirmation prompt.
 - **Interactive Citations (`[1]`, `[2]`) & Sources Drawer:** Click any inline citation badge to inspect the exact retrieved source snippet and section metadata in the right Evidence Drawer.
 - **Auto-Refresh Sync:** When the backend/UI updates, focusing your open DocuSpace browser tab automatically reloads to the latest version when idle.
 
-### Sidebar Management (`Chats`, `Files`, `Recently Deleted`)
+### 📂 Sidebar Management (`Chats`, `Files`, `Recently Deleted`)
 Every sidebar section supports full management with clean in-app confirmation modals before any deletion:
 
 | Section | Single-Item Actions | Bulk & Safety Controls |
@@ -214,7 +176,7 @@ Every sidebar section supports full management with clean in-app confirmation mo
 | **Files** | **View** (Original + AI Text), **Download**, **Rename**, **Delete** (soft-delete), **Select for chat** | **Select** (multi-checkbox), **All**, **Delete (N)**, **Delete All** |
 | **Recently Deleted** | **View** (Original + AI Text), **Download**, **Rename**, **Recover** (restores to Qdrant + BM25), **Delete Forever** | Collapsible count badge, **Select**, **All**, **Recover (N)**, **Delete (N)**, **Delete All** |
 
-### Original File Preview Viewer (`Original` | `AI Text`)
+### 🖼️ Original File Preview Viewer (`Original` | `AI Text`)
 Clicking **View** on any active or deleted file opens the rich preview modal:
 - **Images (`.png`, `.jpg`, `.jpeg`, `.webp`, `.bmp`, `.tiff`):** Displays the actual uploaded image inline via `/api/documents/{doc_id}/raw`.
 - **PDF & HTML:** Renders directly inside an embedded frame (HTML preview runs inside a sandboxed `<iframe>`).
@@ -224,7 +186,7 @@ Clicking **View** on any active or deleted file opens the rich preview modal:
 
 ---
 
-## 9. Security, Privacy & Guardrails
+## 🛡️ Security, Privacy & Guardrails
 
 DocuSpace AI enforces a **5-layer defense-in-depth architecture** ([app/security.py](app/security.py)):
 
@@ -236,7 +198,7 @@ DocuSpace AI enforces a **5-layer defense-in-depth architecture** ([app/security
 
 ---
 
-## 10. Project Structure
+## 📁 Project Structure
 
 ```text
 DocuSpace-AI/
@@ -264,7 +226,7 @@ DocuSpace-AI/
 
 ---
 
-## 11. Configuration & Tuning
+## ⚡ Configuration & Tuning
 
 All parameters in [app/config.py](app/config.py) can be overridden via environment variables:
 
@@ -286,7 +248,7 @@ All parameters in [app/config.py](app/config.py) can be overridden via environme
 
 ---
 
-## 12. Running Tests
+## 🧪 Running Tests
 
 DocuSpace AI includes an offline deterministic mock mode (`RAG_MOCK_MODE=1`) so all retrieval, security, ingestion, viewer, and trash workflows can be tested rapidly on CPU:
 
@@ -298,7 +260,7 @@ Or click **`Run Tests`** directly inside the Colab Control Panel.
 
 ---
 
-## 13. Troubleshooting & FAQ
+## 🔧 Troubleshooting & FAQ
 
 - **`CUDA out of memory` when restarting server:** Click **`Fix GPU & Locks`** in the Colab Control Panel (it terminates lingering `app.server:app` / port `8000` processes and frees GPU VRAM). If another notebook cell holds GPU memory, do **Runtime -> Restart session** once and run the launcher cell again (`/content/hf_cache` remains intact).
 - **Why does initial Colab startup take ~3–4 minutes?** Google Colab assigns fresh ephemeral VMs after idle disconnects, so dependencies and model weights (~12–14 GB) must be cached once per new VM. Re-launching inside an active runtime skips downloads completely and boots from local cache.
@@ -307,6 +269,6 @@ Or click **`Run Tests`** directly inside the Colab Control Panel.
 
 ---
 
-## 14. License
+## 📜 License
 
 This project is released under the [MIT License](LICENSE).
