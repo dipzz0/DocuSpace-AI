@@ -121,32 +121,61 @@
 
 ## 🔄 How It Works (Flow Diagrams)
 
-### 📥 Multimodal Document Ingestion Flow
+### 📥 Multimodal Ingestion & Document Lifecycle
 
 ```mermaid
 flowchart LR
-    Upload["Upload / Drag & Drop"] --> Validate["Extension & Size Check"]
-    Validate -->|.pdf| PDF["Docling + RapidOCR + VLM Fallback"]
-    Validate -->|.docx / .pptx / .html| Office["Ordered XML / Rich Slide & Table Parser"]
+    Upload["Upload / Drag & Drop"] --> Validate["Extension, Size & SSRF Check"]
+    Validate --> Raw["Original File Vault (Viewer & Download)"]
+    Validate -->|.pdf| PDF["Docling + RapidOCR + SmolVLM Fallback"]
+    Validate -->|.docx / .pptx / .html| Office["Ordered XML, Slide & Table Parser"]
     Validate -->|.xlsx / .xls / .csv| Tabular["Pandas Markdown Table Slicer"]
     Validate -->|.png / .jpg / .webp| Image["SmolVLM-500M Vision + RapidOCR"]
-    Validate -->|Code / MD / JSON / TXT| Text["Structured Loader"]
+    Validate -->|Code / MD / JSON / TXT| Text["Structured Text Loader"]
 
-    PDF & Office & Tabular & Image & Text --> Overview["Build Document Overview & Table Index"]
-    Overview --> Split["Parent-Child Chunker (1400 / 480 chars)"]
-    Split --> Clean["PII Redaction & Triggered Injection Scan"]
-    Clean --> Batch["Batched BGE-M3 Embeddings -> Qdrant + BM25"]
+    PDF --> Overview["Overview & Table Indexer"]
+    Office --> Overview
+    Tabular --> Overview
+    Image --> Overview
+    Text --> Overview
+
+    Overview --> Chunk["Parent-Child Chunker (1400 / 480 chars)"]
+    Chunk --> Clean["Presidio PII Redaction & Injection Scan"]
+    Clean --> Index["Batched BGE-M3 -> Qdrant + BM25 Index"]
+
+    Raw --> Active["Active Workspace Files"]
+    Index --> Active
+    Active -->|"Soft Delete (Confirm)"| Trash["Recently Deleted Trash"]
+    Trash -->|"Recover (Re-index)"| Active
+    Trash -->|"Delete Forever / Delete All"| Purge["Purged Permanently"]
 ```
 
-### 🔁 Query Routing & Document Lifecycle
+### 🔁 Dual-Mode Query & LangGraph CRAG Workflow
 
 ```mermaid
-stateDiagram-v2
-    [*] --> ActiveFiles: Upload / Drop File
-    ActiveFiles --> QuestionAnswering: Indexed in Qdrant + BM25
-    ActiveFiles --> RecentlyDeleted: Soft Delete (Confirm Modal)
-    RecentlyDeleted --> ActiveFiles: Recover (Re-indexes Qdrant + BM25)
-    RecentlyDeleted --> [*]: Delete Forever / Delete All (Confirm Modal)
+flowchart TD
+    Query["User Message + Selected Mode & Files"] --> Guard["input_guard (Identity Shield, Prompt Guard, PII Redactor)"]
+    Guard -->|Blocked / Probe| BlockResp["blocked_response (Safe Deflection)"]
+    Guard -->|"Chat with files: OFF"| Normal["normal_chat (Isolated General Qwen3-8B Stream)"]
+    Guard -->|"Chat with files: ON"| Rewrite["rewrite_query (History Rewrite & Overview Detection)"]
+
+    Rewrite --> Retrieve["retrieve_rerank"]
+    Retrieve -->|"Overview / Count / List"| Sample["Sequential Whole-Doc Overview Sampler"]
+    Retrieve -->|"Specific Question"| Hybrid["Qdrant (BGE-M3) + BM25 -> RRF -> BGE-Reranker-v2-M3 + Neighbor Expand"]
+
+    Sample --> Gate{"CRAG Confidence Gate"}
+    Hybrid --> Gate
+
+    Gate -->|"Low Score (Retry 0)"| Retry["increment_retry -> Broaden & Re-search"]
+    Retry --> Rewrite
+    Gate -->|"No Docs / Below Threshold"| Abstain["abstain_response (Safe Refusal)"]
+    Gate -->|"Grounded Evidence"| Gen["generate_grounded (Qwen3-8B + Inline Citations)"]
+
+    Gen --> Verify["verify_answer (Faithfulness & Citation Check)"]
+    BlockResp --> OutGuard["output_guard (Leak Filter, Audit Log & Sources)"]
+    Normal --> OutGuard
+    Abstain --> OutGuard
+    Verify --> OutGuard
 ```
 
 ---
