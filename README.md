@@ -1,6 +1,6 @@
 # DocuSpace AI
 
-**Dual-Mode, Multimodal Enterprise RAG & Multi-Provider AI Workspace** — choose the edition that matches your environment:
+**Multi-Edition, Multimodal Enterprise RAG & Multi-Provider AI Workspace** — choose the edition that matches your environment:
 
 ---
 
@@ -16,6 +16,12 @@
     </tr>
   </thead>
   <tbody>
+    <tr>
+      <td align="left"><strong>DocuSpace AI Browser Setup</strong></td>
+      <td align="left"><a href="./DocuSpace%20AI%20Browser%20Setup/"><code>DocuSpace AI Browser Setup/</code></a></td>
+      <td align="left">100% Browser-Native / Vercel Deploy (Zero Python backend, IndexedDB + Transformers.js + PDF.js + Edge CORS Proxy + 11 AI Providers)</td>
+      <td align="left"><a href="./DocuSpace%20AI%20Browser%20Setup/README.md">Setup &amp; Vercel Guide &rarr;</a></td>
+    </tr>
     <tr>
       <td align="left"><strong>DocuSpace AI Desktop Setup</strong></td>
       <td align="left"><a href="./DocuSpace%20AI%20Desktop%20Setup/"><code>DocuSpace AI Desktop Setup/</code></a></td>
@@ -37,6 +43,7 @@
 
 ```text
 DocuSpace-AI/
+├── DocuSpace AI Browser Setup/        # 100% Browser-Native Edition (Vercel Ready, IndexedDB + Transformers.js)
 ├── DocuSpace AI Desktop Setup/        # Windows Desktop Control Panel + Hybrid RAG + Multi-Provider APIs
 ├── DocuSpace AI Google Colab Setup/   # One-Click Google Colab T4 GPU Notebook + Control Panel
 ├── LICENSE                            # MIT License
