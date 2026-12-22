@@ -292,7 +292,7 @@ export default function App() {
             }));
             loadSessions();
           },
-          onError: (detail) => {
+          onError: (detail, meta) => {
             setStreaming(false);
             setStreamStatus("");
             setStreamText("");
@@ -300,7 +300,12 @@ export default function App() {
               ...(curr || {}),
               messages: [
                 ...(curr?.messages || []),
-                { role: "assistant", content: `Something went wrong: ${detail}`, citations: [] },
+                {
+                  role: "assistant",
+                  content: meta?.suggestApiKey ? detail : `Something went wrong: ${detail}`,
+                  citations: [],
+                  suggestApiKey: Boolean(meta?.suggestApiKey),
+                },
               ],
             }));
           },

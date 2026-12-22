@@ -4,10 +4,10 @@
 
 ## Key Features
 
-- **Exact Same SaaS UI & Controls:** Identical layout, colors, dual-mode toggle (`Chat with files`), nested model selector (`OpenRouter`, `ChatGPT`, `Gemini`, `Claude`, `Grok`, `More`), right-side Settings & Usage drawer, Evidence Drawer, Original File Preview modal, and Recently Deleted trash.
+- **Exact Same SaaS UI & Controls:** Identical layout, colors, dual-mode toggle (`Chat with files`), **`Without API` (Built-in Free AI)** + nested model selector (`OpenRouter`, `ChatGPT`, `Gemini`, `Claude`, `Grok`, `More`), right-side Settings & Usage drawer, Evidence Drawer, Original File Preview modal, and Recently Deleted trash.
 - **Zero Python Backend Required:** Runs entirely in your browser using **IndexedDB** (`documents`, `sessions`, `settings`, `model_usage`) + client-side **BM25 + RRF + Transformers.js** hybrid search.
 - **Multimodal Document Parsing:** Supports PDFs (`pdfjs-dist` + Vision OCR fallback for scanned pages), Word `.docx` (`mammoth`), Excel/CSV (`xlsx`), PowerPoint `.pptx` (`jszip`), HTML, Markdown, Code, and Images.
-- **Vercel-Ready (`vercel.json` + `api/proxy.js`):** One-click Vercel deploy (`Root Directory: DocuSpace AI Browser Setup`) — zero server database or environment secrets needed.
+- **Vercel-Ready (`vercel.json` + `api/proxy.js`):** One-click Vercel deploy (`Root Directory: DocuSpace AI Browser Setup`). Add an optional **`OPENROUTER_API_KEY`** environment variable in Vercel so visitors can chat immediately in **`Without API`** mode — and still add their own personal API keys in Settings anytime.
 
 ## Run Locally
 
@@ -21,7 +21,8 @@ npm run dev
 1. Import **`dipzz0/DocuSpace-AI`** on [Vercel](https://vercel.com/new).
 2. Set **Root Directory** to **`DocuSpace AI Browser Setup`**.
 3. Framework Preset: **Vite** -> Build Command: `npm run build` -> Output Directory: `dist`.
-4. Click **Deploy**.
+4. *(Optional for "Without API" mode)* In **Environment Variables**, add `OPENROUTER_API_KEY` (stored strictly server-side on Vercel Edge, never exposed to client JS).
+5. Click **Deploy**.
 
 ## License
 

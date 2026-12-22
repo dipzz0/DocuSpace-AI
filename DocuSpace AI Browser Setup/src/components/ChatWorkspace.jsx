@@ -54,7 +54,7 @@ function renderMarkdownWithCitations(text, citations) {
   return html;
 }
 
-function AssistantMessage({ msg, onShowCitation, onShowAllCitations }) {
+function AssistantMessage({ msg, onShowCitation, onShowAllCitations, onOpenSettings }) {
   const wrapRef = useRef(null);
   const citations = msg.citations || [];
   const bodyHtml = renderMarkdownWithCitations(msg.content || "", citations);
@@ -91,6 +91,17 @@ function AssistantMessage({ msg, onShowCitation, onShowAllCitations }) {
               className="inline-flex items-center gap-1.5 text-xs text-emerald-400 hover:text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1 rounded-full transition"
             >
               <span>Sources ({citations.length})</span>
+            </button>
+          </div>
+        )}
+        {msg.suggestApiKey && onOpenSettings && (
+          <div className="mt-3">
+            <button
+              type="button"
+              onClick={() => onOpenSettings("openrouter")}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-300 hover:text-white bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 px-3 py-1.5 rounded-full transition"
+            >
+              <span>Add Your Own API Key &rarr;</span>
             </button>
           </div>
         )}
@@ -142,15 +153,17 @@ export function ChatWorkspace({
   const providers = settings?.providers || [];
   const primaryProviders = providers.filter((p) => p.tier === "primary");
   const moreProviders = providers.filter((p) => p.tier === "more");
-  const activeProviderId = settings?.text_provider || "openrouter";
+  const activeProviderId = settings?.text_provider || "without_api";
   const activeProviderObj = providers.find((p) => p.id === activeProviderId);
-  const activeProviderName = activeProviderObj?.name || "OpenRouter";
+  const activeProviderName = activeProviderObj?.name || "Without API";
 
   const textModels = activeProviderObj?.models || settings?.text_models || [];
   const activeModelId = settings?.text_model || "";
   const activeModelEntry = textModels.find((m) => m.id === activeModelId);
   const activeModelLabel =
-    activeProviderId === "openrouter"
+    activeProviderId === "without_api"
+      ? "Without API"
+      : activeProviderId === "openrouter"
       ? formatModelLabel(activeModelEntry, activeModelId)
       : activeProviderName;
 
@@ -259,13 +272,27 @@ export function ChatWorkspace({
         </div>
 
         <div className="flex items-center gap-2">
-          {!settings?.openrouter_configured && !settings?.mock_mode && (
+          {activeProviderId === "without_api" ? (
             <button
-              onClick={() => onOpenSettings(activeProviderId)}
-              className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-white/10 hover:bg-white/20 border border-white/30 text-white transition"
+              onClick={() => onOpenSettings("openrouter")}
+              className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition ${
+                settings?.hosted_available
+                  ? "bg-white/[0.06] hover:bg-white/[0.12] border-white/15 text-neutral-200"
+                  : "bg-white/10 hover:bg-white/20 border-white/30 text-white"
+              }`}
             >
-              {activeProviderId === "openrouter" ? "Add Free API Key" : `Add ${activeProviderName} Key`}
+              {settings?.hosted_available ? "Use Own Key" : "Add Free API Key"}
             </button>
+          ) : (
+            !settings?.openrouter_configured &&
+            !settings?.mock_mode && (
+              <button
+                onClick={() => onOpenSettings(activeProviderId)}
+                className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-white/10 hover:bg-white/20 border border-white/30 text-white transition"
+              >
+                {activeProviderId === "openrouter" ? "Add Free API Key" : `Add ${activeProviderName} Key`}
+              </button>
+            )
           )}
           <button
             onClick={() => onOpenSettings(activeProviderId)}
@@ -331,6 +358,7 @@ export function ChatWorkspace({
                     msg={m}
                     onShowCitation={onShowCitation}
                     onShowAllCitations={onShowAllCitations}
+                    onOpenSettings={onOpenSettings}
                   />
                 )
               )}
@@ -481,7 +509,7 @@ export function ChatWorkspace({
                               )}
                             </div>
                           </button>
-                          {idx === 0 && <div className="my-1 border-b border-white/[0.08]" />}
+                          {isOpenRouter && <div className="my-1 border-b border-white/[0.08]" />}
                         </React.Fragment>
                       );
                     })}

@@ -17,15 +17,33 @@ export const config = {
 };
 
 export default async function handler(req) {
+  const hostedKey = (typeof process !== "undefined" && process.env?.OPENROUTER_API_KEY ? String(process.env.OPENROUTER_API_KEY) : "").trim();
+
   if (req.method === "OPTIONS") {
     return new Response(null, {
       status: 204,
       headers: {
         "Access-Control-Allow-Origin": "*",
         "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-        "Access-Control-Allow-Headers": "Content-Type, Authorization, x-api-key, anthropic-version, x-target-url, HTTP-Referer, X-Title",
+        "Access-Control-Allow-Headers": "Content-Type, Authorization, x-api-key, anthropic-version, x-target-url, x-use-hosted-key, HTTP-Referer, X-Title",
       },
     });
+  }
+
+  try {
+    const reqUrl = new URL(req.url);
+    if (req.method === "GET" && reqUrl.searchParams.get("action") === "status") {
+      return new Response(JSON.stringify({ hosted_available: Boolean(hostedKey) }), {
+        status: 200,
+        headers: {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store",
+          "Access-Control-Allow-Origin": "*",
+        },
+      });
+    }
+  } catch {
+    // continue to proxy flow
   }
 
   const target = req.headers.get("x-target-url") || "";
@@ -46,10 +64,32 @@ export default async function handler(req) {
     });
   }
 
+  const useHosted = req.headers.get("x-use-hosted-key") === "1";
   const forwardHeaders = new Headers();
   for (const name of ["content-type", "authorization", "x-api-key", "anthropic-version", "http-referer", "x-title", "accept"]) {
     const val = req.headers.get(name);
     if (val) forwardHeaders.set(name, val);
+  }
+
+  if (useHosted) {
+    if (parsed.origin !== "https://openrouter.ai" || parsed.pathname.startsWith("/api/v1/key")) {
+      return new Response(JSON.stringify({ error: { message: "Hosted key is restricted to OpenRouter chat endpoints." } }), {
+        status: 403,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+    if (!hostedKey) {
+      return new Response(
+        JSON.stringify({
+          error: {
+            code: "NO_HOSTED_KEY",
+            message: "Built-in AI server key is not configured. Please add your own API key in Settings.",
+          },
+        }),
+        { status: 503, headers: { "Content-Type": "application/json" } }
+      );
+    }
+    forwardHeaders.set("authorization", `Bearer ${hostedKey}`);
   }
 
   const upstream = await fetch(parsed.toString(), {

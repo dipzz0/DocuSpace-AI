@@ -58,6 +58,17 @@ export function usageKey(provider, modelId) {
   return provider === "openrouter" ? modelId : `${provider}:${modelId}`;
 }
 
+export async function checkHostedAvailability() {
+  try {
+    const resp = await fetch("/api/proxy?action=status", { cache: "no-store" });
+    if (!resp.ok) return false;
+    const data = await resp.json();
+    return Boolean(data?.hosted_available);
+  } catch {
+    return false;
+  }
+}
+
 async function recordUsage(key, { prompt_tokens = 0, completion_tokens = 0, total_tokens = 0, latency_ms = 0, rate_limited = false }) {
   const all = (await dbStore.getKV("model_usage", {})) || {};
   const entry = all[key] || {
@@ -112,6 +123,14 @@ export async function getFormattedUsage(provider, modelId) {
 function buildProviderHeaders(provider, key) {
   const spec = PROVIDER_MAP[provider];
   const pname = spec?.name || provider;
+  if (provider === "without_api") {
+    return {
+      "Content-Type": "application/json",
+      "x-use-hosted-key": "1",
+      "HTTP-Referer": typeof window !== "undefined" ? window.location.origin : "https://docuspace.vercel.app",
+      "X-Title": "DocuSpace AI",
+    };
+  }
   if (!key) {
     throw new Error(`${pname} API key is not set. Open Settings to paste your ${pname} API key.`);
   }
@@ -131,6 +150,12 @@ function buildProviderHeaders(provider, key) {
     h["X-Title"] = "DocuSpace AI";
   }
   return h;
+}
+
+function makeHostedError(message) {
+  const err = new Error(message);
+  err.suggestApiKey = true;
+  return err;
 }
 
 async function providerFetch(provider, path, init = {}) {
@@ -340,7 +365,8 @@ async function streamAnthropic({ apiKey, modelId, messages, temperature, maxToke
 }
 
 async function streamOpenAICompat({ provider, apiKey, modelId, candidates, messages, temperature, maxTokens, onToken, signal }) {
-  const isOpenRouter = provider === "openrouter";
+  const isHosted = provider === "without_api";
+  const isOpenRouter = provider === "openrouter" || isHosted;
   const modelList = isOpenRouter ? candidates : [modelId];
   const approxP = estimateTokens(messages);
 
@@ -374,8 +400,19 @@ async function streamOpenAICompat({ provider, apiKey, modelId, candidates, messa
         });
 
         const pname = PROVIDER_MAP[provider]?.name || provider;
+        if (resp.status === 503 && isHosted) {
+          throw makeHostedError("Built-in AI server key is not configured right now. Please add your own free OpenRouter (or ChatGPT/Gemini/Claude) API key in Settings to continue.");
+        }
         if (resp.status === 401 || resp.status === 403) {
-          throw new Error(`Invalid ${pname} API key. Check your key in Settings.`);
+          if (isHosted) {
+            throw makeHostedError("Built-in AI service key is invalid or unavailable. Please add your own API key in Settings to continue.");
+          }
+          const e = new Error(`Invalid ${pname} API key. Check your key in Settings.`);
+          e.fatal = true;
+          throw e;
+        }
+        if (resp.status === 402 && isHosted) {
+          throw makeHostedError("Built-in AI quota has been exhausted. Please add your own API key in Settings to continue.");
         }
         if (resp.status === 400) {
           const eb = (await extractErrorDetail(resp)).toLowerCase();
@@ -402,16 +439,26 @@ async function streamOpenAICompat({ provider, apiKey, modelId, candidates, messa
           await recordUsage(usageKey(provider, mid), { rate_limited: true });
           const err429 = await extractErrorDetail(resp);
           if (isOpenRouter && (err429.toLowerCase().includes("per-day") || err429.toLowerCase().includes("free-models-per-day"))) {
+            if (isHosted) {
+              throw makeHostedError("Built-in AI has reached its daily free limit. Please add your own free OpenRouter or provider API key in Settings to continue.");
+            }
             throw new Error("Daily free limit reached on this OpenRouter API key. Add a new OpenRouter key in Settings or try again after daily reset.");
           }
           if (isOpenRouter && idx < modelList.length - 1) break;
+          if (isHosted) {
+            throw makeHostedError("Built-in AI is temporarily busy (rate limit). Please add your own API key in Settings or try again shortly.");
+          }
           throw new Error(`${pname} rate/quota limit (HTTP 429): ${err429}`);
         }
         if ([404, 502, 503, 504].includes(resp.status) && isOpenRouter && idx < modelList.length - 1) {
           break;
         }
         if (!resp.ok) {
-          throw new Error(`${pname} error (HTTP ${resp.status}): ${await extractErrorDetail(resp)}`);
+          const det = await extractErrorDetail(resp);
+          if (isHosted) {
+            throw makeHostedError(`Built-in AI could not respond right now (${det}). Please add your own API key in Settings to continue.`);
+          }
+          throw new Error(`${pname} error (HTTP ${resp.status}): ${det}`);
         }
 
         const reader = resp.body.getReader();
@@ -484,18 +531,21 @@ async function streamOpenAICompat({ provider, apiKey, modelId, candidates, messa
         }
         break;
       } catch (err) {
-        if (err.name === "AbortError" || emitted || !isOpenRouter || idx === modelList.length - 1) {
+        if (err.suggestApiKey || err.fatal || err.name === "AbortError" || emitted || !isOpenRouter || idx === modelList.length - 1) {
           throw err;
         }
         break;
       }
     }
   }
+  if (isHosted) {
+    throw makeHostedError("Built-in AI is temporarily unavailable right now. Please add your own free OpenRouter or provider API key in Settings.");
+  }
   throw new Error("Free models are temporarily rate-limited right now. Try another provider or retry shortly.");
 }
 
 export async function streamLLMResponse({ settings, query, history, chunks = [], chatWithFiles = false, overview = false, onToken, signal }) {
-  const provider = settings.text_provider || "openrouter";
+  const provider = settings.text_provider || "without_api";
   const modelId = settings.text_model || DEFAULT_FREE_TEXT_MODEL;
   const apiKey = (settings.keys?.[provider] || "").trim();
 
@@ -540,9 +590,9 @@ export async function streamLLMResponse({ settings, query, history, chunks = [],
 }
 
 export async function describeImageWithVision(settings, dataUrl, label = "image") {
-  const vProv = settings.vision_provider || settings.text_provider || "openrouter";
+  const vProv = settings.vision_provider || settings.text_provider || "without_api";
   const vKey = (settings.keys?.[vProv] || "").trim();
-  if (!vKey) return "";
+  if (vProv !== "without_api" && !vKey) return "";
   const vModel = settings.vision_model || settings.text_model || DEFAULT_FREE_TEXT_MODEL;
 
   const messages = [

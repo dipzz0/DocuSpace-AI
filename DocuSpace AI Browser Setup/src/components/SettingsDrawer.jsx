@@ -125,7 +125,8 @@ function ApiKeyProviderDropdown({ providers, value, isOpen, onToggle, onSelect, 
 
 export function SettingsDrawer({ open, settings, focusProvider, onClose, onSaved, onRequestConfirm, onNotify }) {
   const providers = settings?.providers || [];
-  const activeTextProvider = settings?.text_provider || "openrouter";
+  const keyProviders = providers.filter((p) => p.id !== "without_api");
+  const activeTextProvider = settings?.text_provider || "without_api";
   const activeTextModel = settings?.text_model || "";
 
   const [keyProvider, setKeyProvider] = useState("openrouter");
@@ -146,12 +147,14 @@ export function SettingsDrawer({ open, settings, focusProvider, onClose, onSaved
   const [error, setError] = useState("");
 
   const wasOpenRef = useRef(false);
-  const keyProviderObj = providers.find((p) => p.id === keyProvider);
+  const keyProviderObj = keyProviders.find((p) => p.id === keyProvider) || keyProviders[0];
 
   const activeProvObj = providers.find((p) => p.id === activeTextProvider);
   const activeModelObj = (activeProvObj?.models || settings?.text_models || []).find((m) => m.id === activeTextModel);
   const activeModelTitle =
-    activeTextProvider === "openrouter"
+    activeTextProvider === "without_api"
+      ? "Without API (Built-in Free AI)"
+      : activeTextProvider === "openrouter"
       ? cleanModelTitle(activeModelObj, activeTextModel)
       : activeProvObj?.name || activeTextProvider;
 
@@ -177,7 +180,8 @@ export function SettingsDrawer({ open, settings, focusProvider, onClose, onSaved
     wasOpenRef.current = open;
     if (!justOpened) return;
 
-    const initKeyProv = focusProvider || settings?.text_provider || "openrouter";
+    const rawFocus = focusProvider || settings?.text_provider || "openrouter";
+    const initKeyProv = rawFocus === "without_api" ? "openrouter" : rawFocus;
     const initKeyObj = (settings?.providers || []).find((p) => p.id === initKeyProv);
     setKeyProvider(initKeyProv);
     setApiKeyInput("");
@@ -361,7 +365,7 @@ export function SettingsDrawer({ open, settings, focusProvider, onClose, onSaved
             </div>
 
             <ApiKeyProviderDropdown
-              providers={providers}
+              providers={keyProviders}
               value={keyProvider}
               isOpen={provMenuOpen}
               onToggle={() => setProvMenuOpen((o) => !o)}
@@ -517,10 +521,12 @@ export function SettingsDrawer({ open, settings, focusProvider, onClose, onSaved
             {!activeProvObj?.configured && !settings?.mock_mode && keyProvider !== activeTextProvider && (
               <button
                 type="button"
-                onClick={() => handleSelectKeyProvider(activeTextProvider)}
+                onClick={() => handleSelectKeyProvider(activeTextProvider === "without_api" ? "openrouter" : activeTextProvider)}
                 className="w-full px-3 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/15 border border-amber-500/25 text-[11px] text-amber-200 text-left transition"
               >
-                {activeProvObj?.name} API key is not set. Click here to add it above.
+                {activeTextProvider === "without_api"
+                  ? "Built-in AI is not configured on this server. Click here to add your own OpenRouter Free key above."
+                  : `${activeProvObj?.name} API key is not set. Click here to add it above.`}
               </button>
             )}
 

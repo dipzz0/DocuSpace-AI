@@ -18,6 +18,7 @@ import {
   scanPromptInjection,
 } from "./engine/security";
 import {
+  checkHostedAvailability,
   describeImageWithVision,
   fetchLiveOpenRouterFreeModels,
   fetchOpenRouterKeyUsage,
@@ -27,8 +28,8 @@ import {
 } from "./engine/llm";
 
 const DEFAULT_SETTINGS_STATE = {
-  text_provider: "openrouter",
-  vision_provider: "openrouter",
+  text_provider: "without_api",
+  vision_provider: "without_api",
   text_model: DEFAULT_FREE_TEXT_MODEL,
   vision_model: DEFAULT_FREE_VISION_MODEL,
   keys: {},
@@ -53,37 +54,42 @@ async function getRawSettingsState() {
   };
 }
 
-function buildPublicSettings(st) {
+function buildPublicSettings(st, hostedAvailable = false) {
   const orModels = st.openrouter_models || CURATED_FREE_TEXT_MODELS;
   const providers = PROVIDER_SPECS.map((spec) => {
-    const models = spec.id === "openrouter" ? orModels : spec.models;
+    const isOrPool = spec.id === "openrouter" || spec.id === "without_api";
+    const models = isOrPool ? orModels : spec.models;
     const vis = models.filter((m) => m.supports_vision);
-    const keyVal = st.keys?.[spec.id] || "";
+    const keyVal = spec.id === "without_api" ? "" : st.keys?.[spec.id] || "";
+    const configured = spec.id === "without_api" ? Boolean(hostedAvailable) : Boolean(keyVal);
     return {
       id: spec.id,
       name: spec.name,
       tier: spec.tier,
       docs_url: spec.docs_url,
       badge: spec.badge || null,
-      configured: Boolean(keyVal),
+      hosted: Boolean(spec.hosted),
+      configured,
       api_key_preview: maskKeyPreview(keyVal),
       models,
       vision_models: vis.length ? vis : models,
     };
   });
 
-  const activeKey = st.keys?.[st.text_provider] || "";
+  const activeKey = st.text_provider === "without_api" ? "" : st.keys?.[st.text_provider] || "";
+  const activeConfigured = st.text_provider === "without_api" ? Boolean(hostedAvailable) : Boolean(activeKey);
   const activeProv = providers.find((p) => p.id === st.text_provider);
   const visionProv = providers.find((p) => p.id === st.vision_provider);
 
   return {
-    openrouter_configured: Boolean(activeKey),
+    hosted_available: Boolean(hostedAvailable),
+    openrouter_configured: activeConfigured,
     api_key_preview: maskKeyPreview(activeKey),
     text_provider: st.text_provider,
     vision_provider: st.vision_provider,
     text_model: st.text_model,
     vision_model: st.vision_model,
-    strict_free_only: st.text_provider === "openrouter",
+    strict_free_only: st.text_provider === "openrouter" || st.text_provider === "without_api",
     workspace_dir: "Browser IndexedDB (Persistent Local Storage)",
     text_models: activeProv?.models || orModels,
     vision_models: visionProv?.vision_models || orModels,
@@ -133,12 +139,13 @@ export const api = {
   },
 
   async health() {
-    const st = await getRawSettingsState();
+    const [st, hosted] = await Promise.all([getRawSettingsState(), checkHostedAvailability()]);
     const docs = (await dbStore.listDocuments()).filter((d) => !d.is_trashed);
     return {
       status: "ok",
       mock_mode: false,
-      openrouter_configured: Boolean(st.keys?.[st.text_provider]),
+      hosted_available: hosted,
+      openrouter_configured: st.text_provider === "without_api" ? hosted : Boolean(st.keys?.[st.text_provider]),
       text_provider: st.text_provider,
       vision_provider: st.vision_provider,
       text_model: st.text_model,
@@ -148,28 +155,28 @@ export const api = {
   },
 
   async getSettings() {
-    const st = await getRawSettingsState();
-    return buildPublicSettings(st);
+    const [st, hosted] = await Promise.all([getRawSettingsState(), checkHostedAvailability()]);
+    return buildPublicSettings(st, hosted);
   },
 
   async updateSettings(payload) {
     const st = await getRawSettingsState();
-    const nextTProv = (payload.text_provider || st.text_provider || "openrouter").trim().toLowerCase();
-    let nextVProv = (payload.vision_provider || st.vision_provider || "openrouter").trim().toLowerCase();
+    const nextTProv = (payload.text_provider || st.text_provider || "without_api").trim().toLowerCase();
+    let nextVProv = (payload.vision_provider || st.vision_provider || "without_api").trim().toLowerCase();
 
     if (!PROVIDER_MAP[nextTProv]) throw new Error(`Unsupported provider '${nextTProv}'.`);
     if (!PROVIDER_MAP[nextVProv]) throw new Error(`Unsupported vision provider '${nextVProv}'.`);
 
     const keyProv = (payload.provider || (payload.openrouter_api_key !== undefined ? "openrouter" : nextTProv)).trim().toLowerCase();
     const newKey = payload.api_key !== undefined ? payload.api_key : payload.openrouter_api_key;
-    if (newKey !== undefined) {
+    if (newKey !== undefined && keyProv !== "without_api") {
       st.keys[keyProv] = String(newKey).trim();
     }
 
     // Auto-pair vision provider when switching chat provider & current vision provider lacks key
-    if (!payload.vision_provider && payload.text_provider && !st.keys?.[nextVProv]) {
+    if (!payload.vision_provider && payload.text_provider && nextVProv !== "without_api" && !st.keys?.[nextVProv]) {
       const pSpec = PROVIDER_MAP[nextTProv];
-      const vis = (nextTProv === "openrouter" ? st.openrouter_models : pSpec.models).filter((m) => m.supports_vision);
+      const vis = (nextTProv === "openrouter" || nextTProv === "without_api" ? st.openrouter_models : pSpec.models).filter((m) => m.supports_vision);
       if (vis.length) {
         nextVProv = nextTProv;
         if (!payload.vision_model) st.vision_model = vis[0].id;
@@ -178,17 +185,18 @@ export const api = {
 
     if (payload.text_model !== undefined && String(payload.text_model).trim()) {
       const tm = String(payload.text_model).trim();
-      st.text_model = nextTProv === "openrouter" ? assertStrictlyFreeModel(tm) : tm;
+      st.text_model = nextTProv === "openrouter" || nextTProv === "without_api" ? assertStrictlyFreeModel(tm) : tm;
     }
     if (payload.vision_model !== undefined && String(payload.vision_model).trim()) {
       const vm = String(payload.vision_model).trim();
-      st.vision_model = nextVProv === "openrouter" ? assertStrictlyFreeModel(vm) : vm;
+      st.vision_model = nextVProv === "openrouter" || nextVProv === "without_api" ? assertStrictlyFreeModel(vm) : vm;
     }
 
     st.text_provider = nextTProv;
     st.vision_provider = nextVProv;
     await dbStore.setKV("settings", st);
-    return buildPublicSettings(st);
+    const hosted = await checkHostedAvailability();
+    return buildPublicSettings(st, hosted);
   },
 
   async revealApiKey(provider = "openrouter") {
@@ -206,27 +214,30 @@ export const api = {
     const st = await getRawSettingsState();
     delete st.keys[provider];
     await dbStore.setKV("settings", st);
-    return buildPublicSettings(st);
+    const hosted = await checkHostedAvailability();
+    return buildPublicSettings(st, hosted);
   },
 
   async refreshFreeModels(provider = "openrouter") {
     const st = await getRawSettingsState();
-    if (provider === "openrouter") {
+    if (provider === "openrouter" || provider === "without_api") {
       const models = await fetchLiveOpenRouterFreeModels();
       st.openrouter_models = models;
       await dbStore.setKV("settings", st);
       return { text_models: models, vision_models: models.filter((m) => m.supports_vision) };
     }
-    return buildPublicSettings(st);
+    const hosted = await checkHostedAvailability();
+    return buildPublicSettings(st, hosted);
   },
 
   async getUsage(modelId, force = false, provider = "") {
     const st = await getRawSettingsState();
     const targetProv = (provider || "").trim().toLowerCase() || st.text_provider;
     const targetMid = (modelId || "").trim() || st.text_model;
-    if (targetProv === "openrouter") assertStrictlyFreeModel(targetMid);
+    if (targetProv === "openrouter" || targetProv === "without_api") assertStrictlyFreeModel(targetMid);
 
-    const pub = buildPublicSettings(st);
+    const hosted = await checkHostedAvailability();
+    const pub = buildPublicSettings(st, hosted);
     const provObj = pub.providers.find((p) => p.id === targetProv);
     const modelInfo = provObj?.models.find((m) => m.id === targetMid) || { id: targetMid, name: targetMid, context_length: 0 };
     const modelUsage = await getFormattedUsage(targetProv, targetMid);
@@ -559,7 +570,7 @@ export const api = {
       await dbStore.putSession(session);
       onDone?.({ session_id: session.session_id, title: session.title, answer: cleanAns, citations, trace });
     } catch (err) {
-      onError?.(err?.message || "Unexpected error");
+      onError?.(err?.message || "Unexpected error", { suggestApiKey: Boolean(err?.suggestApiKey) });
     }
   },
 };

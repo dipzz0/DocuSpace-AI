@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
@@ -16,12 +16,22 @@ const ALLOWED_ORIGINS = new Set([
   "https://open.bigmodel.cn",
 ]);
 
-function localApiProxyPlugin() {
+function localApiProxyPlugin(getHostedKey) {
   return {
     name: "docuspace-local-api-proxy",
     configureServer(server) {
       server.middlewares.use("/api/proxy", async (req, res) => {
         try {
+          const hostedKey = (getHostedKey() || "").trim();
+          const reqUrl = new URL(req.url || "/", "http://localhost");
+          if (req.method === "GET" && reqUrl.searchParams.get("action") === "status") {
+            res.statusCode = 200;
+            res.setHeader("Content-Type", "application/json");
+            res.setHeader("Cache-Control", "no-store");
+            res.end(JSON.stringify({ hosted_available: Boolean(hostedKey) }));
+            return;
+          }
+
           const target = req.headers["x-target-url"];
           const parsed = new URL(String(target || ""));
           if (!ALLOWED_ORIGINS.has(parsed.origin)) {
@@ -37,6 +47,29 @@ function localApiProxyPlugin() {
           const headers = {};
           for (const h of ["content-type", "authorization", "x-api-key", "anthropic-version", "http-referer", "x-title", "accept"]) {
             if (req.headers[h]) headers[h] = req.headers[h];
+          }
+
+          if (req.headers["x-use-hosted-key"] === "1") {
+            if (parsed.origin !== "https://openrouter.ai" || parsed.pathname.startsWith("/api/v1/key")) {
+              res.statusCode = 403;
+              res.setHeader("Content-Type", "application/json");
+              res.end(JSON.stringify({ error: { message: "Hosted key is restricted to OpenRouter chat endpoints." } }));
+              return;
+            }
+            if (!hostedKey) {
+              res.statusCode = 503;
+              res.setHeader("Content-Type", "application/json");
+              res.end(
+                JSON.stringify({
+                  error: {
+                    code: "NO_HOSTED_KEY",
+                    message: "Built-in AI server key is not configured. Please add your own API key in Settings.",
+                  },
+                })
+              );
+              return;
+            }
+            headers.authorization = `Bearer ${hostedKey}`;
           }
 
           const upstream = await fetch(parsed.toString(), {
@@ -69,12 +102,16 @@ function localApiProxyPlugin() {
   };
 }
 
-export default defineConfig({
-  plugins: [react(), tailwindcss(), localApiProxyPlugin()],
-  build: {
-    target: "esnext",
-  },
-  server: {
-    port: 5173,
-  },
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), "");
+  const getHostedKey = () => env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY || "";
+  return {
+    plugins: [react(), tailwindcss(), localApiProxyPlugin(getHostedKey)],
+    build: {
+      target: "esnext",
+    },
+    server: {
+      port: 5173,
+    },
+  };
 });

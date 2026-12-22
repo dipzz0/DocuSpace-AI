@@ -12,6 +12,18 @@ export const CURATED_FREE_TEXT_MODELS = [
 
 export const PROVIDER_SPECS = [
   {
+    id: "without_api",
+    name: "Without API",
+    tier: "primary",
+    base_url: "https://openrouter.ai/api/v1",
+    protocol: "openai",
+    cors_direct: false,
+    hosted: true,
+    docs_url: "https://openrouter.ai/keys",
+    badge: "Built-in",
+    models: CURATED_FREE_TEXT_MODELS,
+  },
+  {
     id: "openrouter",
     name: "OpenRouter",
     tier: "primary",
