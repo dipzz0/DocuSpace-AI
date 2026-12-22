@@ -1,18 +1,18 @@
-<h1 align="center">DocuSpace AI — Desktop Edition</h1>
+<div align="center">
 
-<p align="center">
-  <strong>Self-Contained Dual-Mode Hybrid RAG &amp; Multi-Provider AI Workspace for Windows PC</strong> built with <strong>FastAPI</strong>, <strong>LangGraph</strong>, <strong>Qdrant</strong>, <strong>BGE-Base-v1.5</strong>, <strong>BGE-Reranker-Base</strong>, <strong>DeBERTa-v3</strong>, <strong>Docling + RapidOCR</strong>, <strong>Microsoft Presidio</strong>, and a <strong>React + Vite + Tailwind CSS</strong> interface — paired with a High-DPI <strong>Tkinter Control Panel (<code>dashboard.py</code>)</strong>.
-</p>
+# DocuSpace AI — Desktop Edition
 
-<p align="center">
-  <a href="../README.md"><img src="https://img.shields.io/badge/%E2%86%90%20DocuSpace%20AI%20Hub-All%20Editions-10b981" alt="Back to Hub" /></a>
-  <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python" />
-  <img src="https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white" alt="FastAPI" />
-  <img src="https://img.shields.io/badge/Orchestration-LangGraph-1C3C3C" alt="LangGraph" />
-  <img src="https://img.shields.io/badge/Vector%20DB-Qdrant-DC244C" alt="Qdrant" />
-  <img src="https://img.shields.io/badge/Frontend-React%2018%20%2B%20Vite-61DAFB?logo=react&logoColor=black" alt="React" />
-  <img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT" />
-</p>
+**Self-Contained Dual-Mode Hybrid RAG & Multi-Provider AI Workspace for Windows PC** built with **FastAPI**, **LangGraph**, **Qdrant**, **BGE-Base-v1.5**, **BGE-Reranker-Base**, **DeBERTa-v3**, **Docling + RapidOCR**, **Microsoft Presidio**, and a **React + Vite + Tailwind CSS** interface — paired with a High-DPI **Tkinter Control Panel (`dashboard.py`)**.
+
+[![Back to Hub](https://img.shields.io/badge/%E2%86%90%20DocuSpace%20AI%20Hub-All%20Editions-10b981)](../README.md)
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white)
+![LangGraph](https://img.shields.io/badge/Orchestration-LangGraph-1C3C3C)
+![Qdrant](https://img.shields.io/badge/Vector%20DB-Qdrant-DC244C)
+![React](https://img.shields.io/badge/Frontend-React%2018%20%2B%20Vite-61DAFB?logo=react&logoColor=black)
+![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
+
+</div>
 
 ---
 
