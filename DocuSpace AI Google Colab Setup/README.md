@@ -36,9 +36,9 @@
     </tr>
     <tr>
       <td align="left">2</td>
-      <td align="left"><strong>How It Works (Flow Diagrams)</strong></td>
-      <td align="left">Multimodal ingestion pipeline &amp; CRAG query lifecycle</td>
-      <td align="left"><a href="#-how-it-works-flow-diagrams">Go ↗</a></td>
+      <td align="left"><strong>Complete Workflow</strong></td>
+      <td align="left">End-to-end Colab notebook, multimodal ingestion &amp; LangGraph CRAG workflow</td>
+      <td align="left"><a href="#-complete-workflow">Go ↗</a></td>
     </tr>
     <tr>
       <td align="left">3</td>
@@ -124,91 +124,38 @@
 
 ---
 
-## 🔄 How It Works (Flow Diagrams)
-
-### 📥 Complete Multimodal Ingestion, Storage & Document Lifecycle
+## 🔄 Complete Workflow
 
 ```mermaid
 flowchart TD
-    Upload["User Upload / Drag & Drop"] --> Validate["Extension (Allowed/Blocked) & Size (≤ 50 MB) Validation"]
+    Colab(["Colab Step 1 Setup -> Step 2 Control Panel (Launch, Update, Fix GPU, Tests, Stop)"]) --> Boot["Mount Google Drive (MyDrive/DocuSpace_AI), Cache T4 Models & Start FastAPI"]
 
-    Validate -->|"Save Raw Copy"| RawVault["Original File Vault (Saved in docs/ for Preview & Download)"]
-    Validate -->|".pdf"| P_PDF["Docling + RapidOCR + SmolVLM Fallback"]
-    Validate -->|".docx / .pptx / .html"| P_DOC["Ordered XML, Slides, Notes, Tables & Images"]
-    Validate -->|".xlsx / .xls / .csv"| P_TAB["Pandas Multi-Sheet Markdown Tables"]
-    Validate -->|".png / .jpg / .webp / .tiff"| P_IMG["SmolVLM-500M Vision + RapidOCR"]
-    Validate -->|"Code / MD / JSON / TXT"| P_TXT["Structured Text & Section Loader"]
+    Boot --> Upload["Upload / Drag & Drop Files -> Save Original in docs/"]
+    Upload --> Parse["Parsers: Docling + RapidOCR, Ordered DOCX/PPTX, Pandas XLSX, SmolVLM-500M Vision"]
+    Parse --> Chunks["Document Overview & Markdown Table Index -> Parent-Child Chunker (1400 / 480 chars)"]
+    Chunks --> SecScan["Presidio PII Redaction + DeBERTa Prompt Injection Guard"]
+    SecScan --> Index["GPU BAAI/bge-m3 Embeddings (1024-dim) -> Persistent Qdrant + BM25Okapi"]
+    Index --> Lifecycle["Active Files & Recently Deleted (Original/AI Text Viewer, Recover, Purge)"]
 
-    subgraph Parsers["Multimodal Parsing & OCR Engine"]
-        P_PDF
-        P_DOC
-        P_TAB
-        P_IMG
-        P_TXT
-    end
+    Boot --> Query["User Sends Prompt + Mode Toggle + Target Docs + Role/Tenant"]
+    Query --> InGuard["Layer 1: input_guard (Identity Shield + DeBERTa-v3 + Presidio)"]
+    InGuard -->|"Blocked / Probe"| Block["Safe Deflection Reply"]
+    InGuard -->|"Chat with files: OFF"| Normal["normal_chat -> GPU Qwen3-8B (4-bit) Stream"]
+    InGuard -->|"Chat with files: ON"| Rewrite["rewrite_query + RBAC/Tenant Pre-Filter"]
 
-    P_PDF --> Overview["Build Document Overview & Markdown Table Index"]
-    P_DOC --> Overview
-    P_TAB --> Overview
-    P_IMG --> Overview
-    P_TXT --> Overview
+    Rewrite -->|"Summary / Table / List Query"| OverviewSam["Sequential Whole-Doc Overview & Table Sampler"]
+    Rewrite -->|"Focused Question"| Hybrid["Qdrant (BGE-M3) + BM25 -> RRF (k=60) -> GPU BGE-Reranker-v2-M3"]
 
-    Overview --> Chunk["Parent-Child Chunker (1400 / 480 chars with Overlap)"]
-    Chunk --> SecScan["Presidio PII Redaction & DeBERTa Injection Scan"]
-    SecScan --> Embed["Batched BGE-M3 Embeddings (1024-dim) → Qdrant + BM25Okapi"]
+    OverviewSam --> Gate{"CRAG Confidence >= 0.06?"}
+    Hybrid --> Gate
+    Gate -->|"Retry 0 (Low Score)"| Rewrite
+    Gate -->|"Below Threshold"| Abstain["abstain_response (Zero Hallucination)"]
+    Gate -->|"Verified"| Gen["generate_grounded (Qwen3-8B inside untrusted_context) -> verify_answer"]
 
-    RawVault --> Store["Persistent Storage (Google Drive MyDrive/DocuSpace_AI or Local Workspace)"]
-    Embed --> Store
-
-    Store --> Active["Active Files (View Original or AI Text, Download, Rename, Chat Scope)"]
-    Active -->|"Soft Delete (Confirm Modal)"| Trash["Recently Deleted (View, Download & Rename Still Available)"]
-    Trash -->|"Recover (Restores File & Re-indexes Qdrant + BM25)"| Active
-    Trash -->|"Delete Forever / Delete All (Confirm Modal)"| Purge(["Purged Permanently from Index & Disk"])
-```
-
-### 🔁 Complete Dual-Mode Query & LangGraph CRAG Workflow
-
-```mermaid
-flowchart TD
-    UserMsg["User Message + Mode Toggle + Target Doc IDs + Role & Tenant ID"] --> Server["FastAPI Endpoint (/api/chat or /api/chat/stream)"]
-
-    subgraph Layer1["Layer 1: Input Security Guard & Mode Routing"]
-        Guard["input_guard: Identity Shield + DeBERTa Prompt Guard + Presidio PII Redactor"]
-    end
-
-    Server --> Guard
-    Guard -->|"Blocked / Identity Probe"| BlockResp["blocked_response (Safe Deflection Reply)"]
-    Guard -->|"Chat with files: OFF"| Normal["normal_chat (Isolated General History + Qwen3-8B Stream)"]
-    Guard -->|"Chat with files: ON"| Rewrite["rewrite_query (History Condenser + Overview Intent Detection)"]
-
-    subgraph Layer2["Layer 2: Hybrid Retrieval, Reranking & CRAG Confidence Gate"]
-        PreFilter["retrieve_rerank: Pre-Filter by RBAC Role, Tenant ID & Target Docs"]
-        PreFilter -->|"Overview, Summary, List or Count Query"| OverviewSample["Sequential Whole-Doc Overview & Table Sampler"]
-        PreFilter -->|"Focused Question"| HybridSearch["Dense Qdrant (BGE-M3) + Sparse BM25 → RRF (k=60) → BGE-Reranker-v2-M3 + Neighbor Expand"]
-
-        OverviewSample --> Gate{"CRAG Confidence Gate (Score ≥ 0.06?)"}
-        HybridSearch --> Gate
-
-        Gate -->|"Low Score (Retry 0)"| Retry["increment_retry → Broaden Query & Re-search"]
-        Gate -->|"No Docs / Below Threshold"| Abstain["abstain_response (Safe Abstention — Zero Hallucination)"]
-        Gate -->|"Grounded Evidence Found"| Gen["generate_grounded (Qwen3-8B inside untrusted_context + Inline Citations)"]
-        Gen --> Verify["verify_answer (Faithfulness & Citation Alignment Check)"]
-    end
-
-    Rewrite --> PreFilter
-    Retry --> Rewrite
-
-    subgraph Layer3["Layer 3: Output Guard, Persistence & Streaming Response"]
-        OutGuard["output_guard: Identity Leak Filter + Citation Sanitizer + PII Masking"]
-        Audit["Append logs/audit_logs.jsonl (SHA-256 Hash & Latency) + Save SessionStore JSON"]
-        UI(["SSE Token Stream → UI Markdown Answer + Citation Badges + Evidence Drawer"])
-    end
-
-    BlockResp --> OutGuard
-    Normal --> OutGuard
-    Abstain --> OutGuard
-    Verify --> OutGuard
-    OutGuard --> Audit --> UI
+    Block --> Out["output_guard (Citations [N] + Secret Mask + audit_logs.jsonl) -> SSE UI"]
+    Normal --> Out
+    Abstain --> Out
+    Gen --> Out
 ```
 
 ---

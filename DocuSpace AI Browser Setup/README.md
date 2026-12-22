@@ -36,9 +36,9 @@
     </tr>
     <tr>
       <td align="left">2</td>
-      <td align="left"><strong>How It Works (Workflow Diagrams)</strong></td>
-      <td align="left">Client-side ingestion, direct Vision chat &amp; Edge CORS proxy routing</td>
-      <td align="left"><a href="#-how-it-works-workflow-diagrams">Go ↗</a></td>
+      <td align="left"><strong>Complete Workflow</strong></td>
+      <td align="left">End-to-end browser upload, hybrid RAG, direct Vision &amp; Edge proxy flow</td>
+      <td align="left"><a href="#-complete-workflow">Go ↗</a></td>
     </tr>
     <tr>
       <td align="left">3</td>
@@ -99,63 +99,46 @@
 
 ---
 
-## 🔄 How It Works (Workflow Diagrams)
-
-### 📥 Client-Side Multimodal Ingestion & IndexedDB Lifecycle
+## 🔄 Complete Workflow
 
 ```mermaid
 flowchart TD
-    Upload["User Upload / Drag & Drop"] --> Validate["Extension Allow/Block & Size (≤ 50 MB) Check"]
+    Start(["User Opens DocuSpace AI in Browser"]) --> Boot["Load IndexedDB Settings, Chats & Check /api/proxy Hosted Status"]
 
-    Validate -->|".pdf"| PDF["pdfjs-dist Text Extractor + Canvas Vision OCR (Scanned Pages)"]
-    Validate -->|".docx"| DOCX["Mammoth HTML Headings + Rich Preview"]
-    Validate -->|".xlsx / .xls / .csv"| XLS["SheetJS Multi-Sheet Markdown & HTML Tables"]
-    Validate -->|".pptx"| PPTX["JSZip XML Slide Text & Notes Extractor"]
-    Validate -->|".png / .jpg / .webp / .gif"| IMG["JPEG Resize (896px) + Multi-Model Vision Description"]
-    Validate -->|"HTML / MD / Code / TXT"| TXT["DOMParser / Plain Text & Code Loader"]
+    Boot --> Upload["Upload / Drag & Drop Files (PDF, DOCX, XLSX, PPTX, Image, Code, TXT)"]
+    Upload --> Parse["Browser Parsers: PDF.js + Vision OCR, Mammoth Headings, SheetJS, JSZip, 896px JPEG Vision"]
+    Parse --> Redact["PII & Secret Redaction -> Overview + Content Chunks"]
+    Redact --> Embed["Transformers.js Embeddings (all-MiniLM-L6-v2) -> Save to IndexedDB"]
+    Embed --> Vault["Active Files & Recently Deleted Lifecycle (Original Preview, Download, Recover, Delete)"]
 
-    PDF --> Redact["Secret & Sensitive Pattern Redactor"]
-    DOCX --> Redact
-    XLS --> Redact
-    PPTX --> Redact
-    IMG --> Redact
-    TXT --> Redact
+    Boot --> Query["User Sends Prompt + Mode Toggle (General Chat vs Chat with files)"]
+    Query --> Guard["Input Guard: Prompt Injection Scan & Identity Shield"]
+    Guard -->|"Blocked / Probe"| Deflect["Safe Deflection Reply"]
+    Guard -->|"Chat with files: OFF"| GenChat["General Chat Stream (24-Turn Memory)"]
+    Guard -->|"Chat with files: ON"| Scope["Load Target Docs from IndexedDB (Auto-Attach Selected Images)"]
 
-    Redact --> Chunks["Overview Index + Overlapping Content Chunks (1100 / 180 chars)"]
-    Chunks --> Embed["Transformers.js (Xenova/all-MiniLM-L6-v2 q8) Best-Effort Embeddings"]
-    Embed --> IDB[("Browser IndexedDB (documents Store + Raw File ArrayBuffer)")]
+    Scope --> Intent{"Overview, Topic List or Hinglish/EN Count Query?"}
+    Intent -->|"Yes"| StructIdx["analyzeDocumentStructure() + Even Whole-Doc Sampling"]
+    Intent -->|"No"| HybridRAG["BM25 + Dense Cosine Similarity -> RRF Fusion + Phrase Boost"]
 
-    IDB --> Active["Active Files (Preview Original, Download, Rename, Chat Scope)"]
-    Active -->|"Soft Delete"| Trash["Recently Deleted (View, Download, Recover, Delete Forever)"]
-```
+    StructIdx --> Gate{"Grounded Context or Direct Image Found?"}
+    HybridRAG --> Gate
+    Gate -->|"No"| Abstain["Safe Grounded Abstention"]
+    Gate -->|"Yes"| Provider{"Selected Provider Mode"}
 
-### 🔁 Dual-Mode Query, Hybrid Retrieval & Edge Proxy Flow
+    Provider -->|"DocuSpace AI (Built-in)"| EdgeHosted["Vercel Edge /api/proxy -> Injects Server OPENROUTER_API_KEY"]
+    Provider -->|"OpenRouter / ChatGPT / Gemini"| DirectCORS["Direct Browser Fetch Using Personal Key"]
+    Provider -->|"Claude / Grok / More"| EdgeProxy["Vercel Edge /api/proxy CORS Forwarding"]
 
-```mermaid
-flowchart TD
-    Query["User Message + Mode Toggle + Target Docs"] --> Guard["Input Guard (Prompt Injection Scan & Identity Shield)"]
-    Guard -->|"Blocked / Identity Probe"| SafeReply["Safe Deflection Reply"]
-    Guard -->|"Chat with files: OFF"| General["Normal Chat Stream (24-Turn Memory)"]
-    Guard -->|"Chat with files: ON"| CheckImg{"Selected Image Files?"}
-
-    CheckImg -->|"Yes"| AttachImg["Attach 896px JPEG + Retry Vision Caption if Missing"]
-    CheckImg -->|"No"| RouteRAG
-    AttachImg --> RouteRAG{"Overview / Counting / Topic Query?"}
-
-    RouteRAG -->|"Yes"| Struct["analyzeDocumentStructure() + Even Whole-Doc Sampling"]
-    RouteRAG -->|"No"| Hybrid["BM25 + Dense Cosine Embeddings -> RRF (k=60) + Phrase Boost"]
-
-    Struct --> Gate{"Evidence or Direct Image Available?"}
-    Hybrid --> Gate
-    Gate -->|"No"| Abstain["Grounded Abstention (No Hallucination)"]
-    Gate -->|"Yes"| ProviderRoute{"Selected Provider CORS Support?"}
-
-    ProviderRoute -->|"Direct CORS (OpenRouter, OpenAI, Gemini)"| DirectFetch["Direct Browser Fetch to Provider API"]
-    ProviderRoute -->|"Built-in DocuSpace AI or Non-CORS"| Proxy["Vercel Edge / Vite Proxy (/api/proxy)"]
-    Proxy -->|"x-use-hosted-key: 1 (OpenRouter Only)"| Inject["Server Injects OPENROUTER_API_KEY Safely"]
-
-    DirectFetch --> Out["Output Sanitizer (Citations + Secret Masking) -> SSE UI"]
-    Inject --> Out
+    EdgeHosted -->|"429 / 503 / No Server Key"| AutoFallback["Try Fallback Free Models or Show Add Own API Key Button"]
+    EdgeHosted -->|"Success"| Sanitize["Output Sanitizer + [N] Citations -> Save Session in IndexedDB"]
+    DirectCORS --> Sanitize
+    EdgeProxy --> Sanitize
+    GenChat --> Sanitize
+    Deflect --> UI(["Live Streaming Answer + Evidence Drawer"])
+    Abstain --> UI
+    AutoFallback --> UI
+    Sanitize --> UI
 ```
 
 ---

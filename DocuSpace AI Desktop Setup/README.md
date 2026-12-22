@@ -36,9 +36,9 @@
     </tr>
     <tr>
       <td align="left">2</td>
-      <td align="left"><strong>How It Works (Workflow Diagrams)</strong></td>
-      <td align="left">Multimodal ingestion pipeline &amp; LangGraph CRAG query lifecycle</td>
-      <td align="left"><a href="#-how-it-works-workflow-diagrams">Go ↗</a></td>
+      <td align="left"><strong>Complete Workflow</strong></td>
+      <td align="left">End-to-end launcher, CPU indexing, LangGraph CRAG &amp; multi-provider flow</td>
+      <td align="left"><a href="#-complete-workflow">Go ↗</a></td>
     </tr>
     <tr>
       <td align="left">3</td>
@@ -99,59 +99,36 @@
 
 ---
 
-## 🔄 How It Works (Workflow Diagrams)
-
-### 📥 Local Multimodal Ingestion & Workspace Storage
+## 🔄 Complete Workflow
 
 ```mermaid
 flowchart TD
-    Upload["User Upload / Drag & Drop"] --> Validate["Extension (Allowed/Blocked) & Size (≤ 50 MB) Validation"]
+    Launch(["start_docuspace.bat -> Tkinter Control Panel (dashboard.py)"]) --> Server["Start FastAPI + Uvicorn (127.0.0.1:8000) & React SaaS UI"]
 
-    Validate -->|"Store Raw Copy"| Vault["workspace/docs/ (Original File Vault)"]
-    Validate -->|".pdf"| PDF["Docling + RapidOCR + Multi-Provider Vision Fallback"]
-    Validate -->|".docx / .pptx / .html"| DOC["Ordered XML, Slides, Notes, Tables & Images"]
-    Validate -->|".xlsx / .xls / .csv"| TAB["Pandas Multi-Sheet Markdown Tables"]
-    Validate -->|".png / .jpg / .webp"| IMG["Vision API Description + RapidOCR"]
-    Validate -->|"Code / MD / JSON / TXT"| TXT["Structured Text & Code Loader"]
+    Server --> Upload["Upload / Drag & Drop Files -> Save Original in workspace/docs/"]
+    Upload --> Parse["CPU Parsers: Docling + RapidOCR, Ordered DOCX/PPTX, Pandas XLSX, Vision API"]
+    Parse --> Chunks["Overview & Table Index -> Parent-Child Chunker (1400 / 480 chars)"]
+    Chunks --> SecIngest["Presidio PII Redaction + DeBERTa Prompt Injection Scan"]
+    SecIngest --> Store["BAAI/bge-base-en-v1.5 Embeddings -> Persistent Qdrant + BM25 Index"]
+    Store --> Lifecycle["Active Files & Recently Deleted (View Original/AI Text, Recover, Purge)"]
 
-    PDF --> Overview["Build Document Overview & Table Index"]
-    DOC --> Overview
-    TAB --> Overview
-    IMG --> Overview
-    TXT --> Overview
+    Server --> Prompt["User Sends Prompt + Mode Toggle + Target Docs"]
+    Prompt --> Guard["Input Guard: Identity Shield + DeBERTa-v3 + Presidio Redactor"]
+    Guard -->|"Blocked / Probe"| Block["Safe Deflection Reply"]
+    Guard -->|"Chat with files: OFF"| General["Isolated General Chat History"]
+    Guard -->|"Chat with files: ON"| Rewrite["Query Rewriter & Overview Detector"]
 
-    Overview --> Chunk["Parent-Child Chunker (1400 / 480 chars with Overlap)"]
-    Chunk --> SecScan["Microsoft Presidio PII Redaction & DeBERTa Injection Scan"]
-    SecScan --> Index["BAAI/bge-base-en-v1.5 Embeddings -> Qdrant + BM25 Index"]
+    Rewrite --> Search["Qdrant + BM25 -> RRF Fusion -> CPU BGE-Reranker-Base"]
+    Search --> Gate{"Confidence >= 0.06?"}
+    Gate -->|"Retry 0 (Low Score)"| Rewrite
+    Gate -->|"No Evidence"| Abstain["Safe Abstention (Zero Hallucination)"]
+    Gate -->|"Verified"| Grounded["Grounded Prompt inside untrusted_context"]
 
-    Vault --> Active["Active Files (Preview Original/AI Text, Download, Rename)"]
-    Index --> Active
-    Active -->|"Soft Delete"| Trash["Recently Deleted (Recover / Delete Forever)"]
-```
-
-### 🔁 Dual-Mode Query & LangGraph CRAG Workflow
-
-```mermaid
-flowchart TD
-    Msg["User Message + Mode Toggle + Target Doc IDs"] --> API["FastAPI (/api/chat/stream)"]
-    API --> Guard["Layer 1: Identity Shield + DeBERTa Prompt Guard + Presidio Redactor"]
-
-    Guard -->|"Blocked / Identity Probe"| Deflect["Safe Deflection Reply"]
-    Guard -->|"Chat with files: OFF"| General["Isolated General Chat History + Selected Provider Stream"]
-    Guard -->|"Chat with files: ON"| Rewrite["Query Rewriter & Overview Intent Detector"]
-
-    Rewrite --> Retrieve["Qdrant (BGE-Base) + BM25 -> RRF (k=60) -> BGE-Reranker-Base"]
-    Retrieve --> Gate{"Confidence Score ≥ 0.06?"}
-    Gate -->|"Retry 0 (Low Score)"| Retry["Broaden Query & Re-search"]
-    Retry --> Retrieve
-    Gate -->|"Below Threshold"| Abstain["Safe Abstention (No Hallucination)"]
-    Gate -->|"Evidence Verified"| Synth["Grounded Synthesis inside untrusted_context + [N] Citations"]
-
-    Deflect --> OutGuard["Output Sanitizer & Audit Log (logs/audit_logs.jsonl)"]
-    General --> OutGuard
-    Abstain --> OutGuard
-    Synth --> OutGuard
-    OutGuard --> UI(["SSE Token Stream -> React SaaS UI"])
+    General --> LLM["Multi-Provider SSE Client (.env Keys: OpenRouter :free + 10 Official APIs)"]
+    Grounded --> LLM
+    LLM --> Out["Output Sanitizer + Citations [N] + audit_logs.jsonl -> React UI"]
+    Block --> Out
+    Abstain --> Out
 ```
 
 ---
