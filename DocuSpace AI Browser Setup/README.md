@@ -1,14 +1,18 @@
-# DocuSpace AI — Browser Edition
+<h1 align="center">DocuSpace AI — Browser Edition</h1>
 
-**100% Browser-Native, Dual-Mode Hybrid RAG & Multi-Provider AI Workspace** built with **React**, **Vite**, **Tailwind CSS**, **IndexedDB**, **PDF.js**, **Mammoth**, **SheetJS**, **JSZip**, and **Transformers.js** — paired with a zero-secret **Vercel Edge Proxy (`/api/proxy`)** and a built-in **`DocuSpace AI`** mode.
+<p align="center">
+  <strong>100% Browser-Native, Dual-Mode Hybrid RAG &amp; Multi-Provider AI Workspace</strong> built with <strong>React</strong>, <strong>Vite</strong>, <strong>Tailwind CSS</strong>, <strong>IndexedDB</strong>, <strong>PDF.js</strong>, <strong>Mammoth</strong>, <strong>SheetJS</strong>, <strong>JSZip</strong>, and <strong>Transformers.js</strong> — paired with a zero-secret <strong>Vercel Edge Proxy (<code>/api/proxy</code>)</strong> and a built-in <strong><code>DocuSpace AI</code></strong> mode.
+</p>
 
-[![Back to Hub](https://img.shields.io/badge/%E2%86%90%20DocuSpace%20AI%20Hub-All%20Editions-10b981)](../README.md)
-![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
-![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
-![Transformers.js](https://img.shields.io/badge/Embeddings-Transformers.js-FF6F00)
-![IndexedDB](https://img.shields.io/badge/Storage-IndexedDB-3B82F6)
-![Vercel](https://img.shields.io/badge/Deploy-Vercel%20Ready-000000?logo=vercel&logoColor=white)
-![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
+<p align="center">
+  <a href="../README.md"><img src="https://img.shields.io/badge/%E2%86%90%20DocuSpace%20AI%20Hub-All%20Editions-10b981" alt="Back to Hub" /></a>
+  <img src="https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black" alt="React" />
+  <img src="https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white" alt="Vite" />
+  <img src="https://img.shields.io/badge/Embeddings-Transformers.js-FF6F00" alt="Transformers.js" />
+  <img src="https://img.shields.io/badge/Storage-IndexedDB-3B82F6" alt="IndexedDB" />
+  <img src="https://img.shields.io/badge/Deploy-Vercel%20Ready-000000?logo=vercel&logoColor=white" alt="Vercel" />
+  <img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT" />
+</p>
 
 ---
 

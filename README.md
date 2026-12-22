@@ -1,6 +1,8 @@
-# DocuSpace AI
+<h1 align="center">DocuSpace AI</h1>
 
-**Multi-Edition, Multimodal Enterprise RAG & Multi-Provider AI Workspace** — choose the edition that matches your environment:
+<p align="center">
+  <strong>Multi-Edition, Multimodal Enterprise RAG &amp; Multi-Provider AI Workspace</strong> — choose the edition that matches your environment:
+</p>
 
 ---
 

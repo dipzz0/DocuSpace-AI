@@ -1,14 +1,18 @@
-# DocuSpace AI — Google Colab Edition
+<h1 align="center">DocuSpace AI — Google Colab Edition</h1>
 
-**A Dual-Mode, Multimodal Enterprise RAG & Document Workspace** built with **LangGraph**, **Qdrant**, **BGE-M3**, **BGE-Reranker-v2-M3**, **SmolVLM-500M**, **DeBERTa-v3**, and **Qwen3-8B (4-bit)** — wrapped in a minimalist dark SaaS interface and a one-click Google Colab Control Panel.
+<p align="center">
+  <strong>A Dual-Mode, Multimodal Enterprise RAG &amp; Document Workspace</strong> built with <strong>LangGraph</strong>, <strong>Qdrant</strong>, <strong>BGE-M3</strong>, <strong>BGE-Reranker-v2-M3</strong>, <strong>SmolVLM-500M</strong>, <strong>DeBERTa-v3</strong>, and <strong>Qwen3-8B (4-bit)</strong> — wrapped in a minimalist dark SaaS interface and a one-click Google Colab Control Panel.
+</p>
 
-[![Back to Hub](https://img.shields.io/badge/%E2%86%90%20DocuSpace%20AI%20Hub-All%20Editions-10b981)](../README.md)
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/dipzz0/DocuSpace-AI/blob/main/DocuSpace%20AI%20Google%20Colab%20Setup/DocuSpace_AI_Colab.ipynb)
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white)
-![LangGraph](https://img.shields.io/badge/Orchestration-LangGraph-1C3C3C)
-![Qdrant](https://img.shields.io/badge/Vector%20DB-Qdrant-DC244C)
-![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
+<p align="center">
+  <a href="../README.md"><img src="https://img.shields.io/badge/%E2%86%90%20DocuSpace%20AI%20Hub-All%20Editions-10b981" alt="Back to Hub" /></a>
+  <a href="https://colab.research.google.com/github/dipzz0/DocuSpace-AI/blob/main/DocuSpace%20AI%20Google%20Colab%20Setup/DocuSpace_AI_Colab.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" /></a>
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python" />
+  <img src="https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/Orchestration-LangGraph-1C3C3C" alt="LangGraph" />
+  <img src="https://img.shields.io/badge/Vector%20DB-Qdrant-DC244C" alt="Qdrant" />
+  <img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT" />
+</p>
 
 ---
 
