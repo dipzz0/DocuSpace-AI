@@ -8,7 +8,7 @@ import {
   maskKeyPreview,
 } from "./engine/providers";
 import { dbStore } from "./engine/storage";
-import { parseBrowserFile } from "./engine/parsers";
+import { buildChunksFromSections, fileToResizedJpegDataUrl, parseBrowserFile } from "./engine/parsers";
 import { embedChunksBestEffort, retrieveChunksForQuery } from "./engine/retrieval";
 import {
   IDENTITY_CONFIDENTIAL_RESPONSE,
@@ -174,7 +174,7 @@ export const api = {
     }
 
     // Auto-pair vision provider when switching chat provider & current vision provider lacks key
-    if (!payload.vision_provider && payload.text_provider && nextVProv !== "without_api" && !st.keys?.[nextVProv]) {
+    if (!payload.vision_provider && payload.text_provider && (nextTProv === "without_api" || !st.keys?.[nextVProv])) {
       const pSpec = PROVIDER_MAP[nextTProv];
       const vis = (nextTProv === "openrouter" || nextTProv === "without_api" ? st.openrouter_models : pSpec.models).filter((m) => m.supports_vision);
       if (vis.length) {
@@ -505,11 +505,46 @@ export const api = {
       // Chat with Files (Hybrid Browser RAG)
       onStatus?.("Hybrid searching & reranking...");
       const allDocs = await dbStore.listDocuments();
+
+      // Auto-retry Vision analysis on-the-fly for uploaded images that don't have a visual caption yet
+      const targetIds = payload.target_doc_ids || [];
+      const pendingImages = allDocs.filter(
+        (d) =>
+          !d.is_trashed &&
+          d.preview_kind === "image" &&
+          d.parser_used === "image_blob" &&
+          d.raw_buffer &&
+          (!targetIds.length || targetIds.includes(d.doc_id))
+      );
+      if (pendingImages.length > 0) {
+        onStatus?.("Analyzing image with Vision AI...");
+        for (const imgDoc of pendingImages) {
+          try {
+            const dataUrl = await fileToResizedJpegDataUrl(new Blob([imgDoc.raw_buffer], { type: imgDoc.mime_type || "image/png" }));
+            const cap = await describeImageWithVision(st, dataUrl, imgDoc.filename);
+            if (cap) {
+              const sections = [{ section: "Visual Analysis", text: cap }];
+              const { chunks: rebuilt, fullContent } = buildChunksFromSections(imgDoc.doc_id, imgDoc.filename, imgDoc.file_ext, sections);
+              await embedChunksBestEffort(rebuilt);
+              imgDoc.raw_text = cap;
+              imgDoc.content = fullContent;
+              imgDoc.parser_used = "vision_llm";
+              imgDoc.chunk_count = rebuilt.length;
+              imgDoc.chunks = rebuilt;
+              await dbStore.putDocument(imgDoc);
+            }
+          } catch {
+            // keep existing placeholder if vision retry fails
+          }
+        }
+        onStatus?.("Hybrid searching & reranking...");
+      }
+
       const { chunks, topScore, overview, accessibleChunks } = await retrieveChunksForQuery({
         documents: allDocs,
         query: safeQuery,
         history: historyTurns,
-        targetDocIds: payload.target_doc_ids || [],
+        targetDocIds: targetIds,
         topK: 6,
       });
 

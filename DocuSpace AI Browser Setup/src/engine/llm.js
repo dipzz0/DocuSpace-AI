@@ -590,16 +590,51 @@ export async function streamLLMResponse({ settings, query, history, chunks = [],
 }
 
 export async function describeImageWithVision(settings, dataUrl, label = "image") {
-  const vProv = settings.vision_provider || settings.text_provider || "without_api";
-  const vKey = (settings.keys?.[vProv] || "").trim();
-  if (vProv !== "without_api" && !vKey) return "";
-  const vModel = settings.vision_model || settings.text_model || DEFAULT_FREE_TEXT_MODEL;
+  const keys = settings.keys || {};
+  const textProv = settings.text_provider || "without_api";
+  let vProv = settings.vision_provider || textProv;
+
+  // Resolve a working vision provider:
+  // 1) If active chat provider is built-in DocuSpace AI, use built-in Vision unless user explicitly set another configured vision key.
+  if (textProv === "without_api") {
+    if (!(vProv !== "without_api" && keys[vProv])) vProv = "without_api";
+  } else if (vProv !== "without_api" && !keys[vProv]) {
+    const textSpec = PROVIDER_MAP[textProv];
+    if (keys[textProv] && textSpec?.models?.some((m) => m.supports_vision)) {
+      vProv = textProv;
+    } else if (keys.openrouter) {
+      vProv = "openrouter";
+    } else {
+      vProv = "without_api";
+    }
+  }
+
+  const vKey = (keys[vProv] || "").trim();
+  const isOrPool = vProv === "without_api" || vProv === "openrouter";
+  if (!isOrPool && !vKey) return "";
+
+  const orVisionPool = (settings.openrouter_models || CURATED_FREE_TEXT_MODELS)
+    .filter((m) => m.supports_vision && String(m.id || "").endsWith(":free"))
+    .map((m) => m.id);
+  for (const fallbackId of ["google/gemma-4-31b-it:free", "google/gemma-4-26b-a4b-it:free", "nvidia/nemotron-3.5-super-vl:free", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"]) {
+    if (!orVisionPool.includes(fallbackId)) orVisionPool.push(fallbackId);
+  }
+
+  const provVisionModels = (PROVIDER_MAP[vProv]?.models || []).filter((m) => m.supports_vision).map((m) => m.id);
+  let vModel = settings.vision_model || settings.text_model || DEFAULT_FREE_TEXT_MODEL;
+  if (isOrPool && !orVisionPool.includes(vModel)) {
+    vModel = orVisionPool[0] || "google/gemma-4-31b-it:free";
+  } else if (!isOrPool && !provVisionModels.includes(vModel)) {
+    vModel = provVisionModels[0] || vModel;
+  }
+
+  const candidates = isOrPool ? [vModel, ...orVisionPool.filter((id) => id !== vModel)].slice(0, 6) : [vModel];
 
   const messages = [
     {
       role: "user",
       content: [
-        { type: "text", text: `Describe this image (${label}) thoroughly and factually: transcribe visible headings, labels, numbers, tables, charts, or code.` },
+        { type: "text", text: `Describe this image (${label}) thoroughly and factually: transcribe visible headings, text, objects, people, colors, numbers, tables, charts, or UI elements.` },
         { type: "image_url", image_url: { url: dataUrl } },
       ],
     },
@@ -613,7 +648,7 @@ export async function describeImageWithVision(settings, dataUrl, label = "image"
         modelId: vModel,
         messages,
         temperature: 0.1,
-        maxTokens: 512,
+        maxTokens: 800,
         onToken: (t) => {
           out += t;
         },
@@ -623,10 +658,10 @@ export async function describeImageWithVision(settings, dataUrl, label = "image"
         provider: vProv,
         apiKey: vKey,
         modelId: vModel,
-        candidates: [vModel],
+        candidates,
         messages,
         temperature: 0.1,
-        maxTokens: 512,
+        maxTokens: 800,
         onToken: (t) => {
           out += t;
         },

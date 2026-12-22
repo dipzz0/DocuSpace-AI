@@ -72,18 +72,73 @@ function chunkSectionText(docId, filename, section, text, startIndex = 0, chunkC
   return chunks;
 }
 
-async function fileToResizedJpegDataUrl(blob, maxDim = 1280) {
-  const bmp = await createImageBitmap(blob);
-  const scale = Math.min(1, maxDim / Math.max(bmp.width, bmp.height));
-  const w = Math.max(1, Math.round(bmp.width * scale));
-  const h = Math.max(1, Math.round(bmp.height * scale));
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d");
-  ctx.drawImage(bmp, 0, 0, w, h);
-  bmp.close?.();
-  return canvas.toDataURL("image/jpeg", 0.88);
+export async function fileToResizedJpegDataUrl(blob, maxDim = 1280) {
+  try {
+    const bmp = await createImageBitmap(blob);
+    const scale = Math.min(1, maxDim / Math.max(bmp.width, bmp.height));
+    const w = Math.max(1, Math.round(bmp.width * scale));
+    const h = Math.max(1, Math.round(bmp.height * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(bmp, 0, 0, w, h);
+    bmp.close?.();
+    return canvas.toDataURL("image/jpeg", 0.88);
+  } catch {
+    return await new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const scale = Math.min(1, maxDim / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+          const w = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
+          const h = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          URL.revokeObjectURL(url);
+          resolve(canvas.toDataURL("image/jpeg", 0.88));
+        } catch (err) {
+          URL.revokeObjectURL(url);
+          reject(err);
+        }
+      };
+      img.onerror = (err) => {
+        URL.revokeObjectURL(url);
+        reject(err);
+      };
+      img.src = url;
+    });
+  }
+}
+
+export function buildChunksFromSections(docId, filename, ext, sections) {
+  const overviewLines = [
+    `Document Title: ${filename}`,
+    `File Type: ${ext} | Sections Detected: ${sections.length}`,
+    "Section Highlights:",
+    ...sections.slice(0, 12).map((s) => `- ${s.section}: ${s.text.slice(0, 160).replace(/\s+/g, " ")}`),
+  ];
+  const chunks = [
+    {
+      chunk_id: `${docId}_overview`,
+      doc_id: docId,
+      filename,
+      section: "Document Overview",
+      parent_text: overviewLines.join("\n"),
+      embedding: null,
+    },
+  ];
+  let nextIdx = 1;
+  for (const s of sections) {
+    const built = chunkSectionText(docId, filename, s.section, s.text, nextIdx);
+    chunks.push(...built);
+    nextIdx += built.length;
+  }
+  const fullContent = sections.map((s) => `### ${s.section}\n${s.text}`).join("\n\n");
+  return { chunks, fullContent };
 }
 
 async function parsePdf(arrayBuffer, filename, visionFn) {
@@ -304,7 +359,9 @@ export async function parseBrowserFile(file, docId, visionFn) {
     } catch {
       caption = "";
     }
-    const text = caption || `[Uploaded image: ${file.name}. Configure a Vision-capable API key in Settings to automatically describe image contents.]`;
+    const text =
+      caption ||
+      `[Uploaded image: ${file.name}. Visual analysis could not complete right now — ask a question to retry automatically, or add your own API key in Settings.]`;
     parsed = {
       preview_kind: "image",
       raw_text: text,
@@ -316,32 +373,7 @@ export async function parseBrowserFile(file, docId, visionFn) {
     parsed = await parseTextLike(arrayBuffer, ext, file.name);
   }
 
-  // Build Overview Index + Content Chunks
-  const overviewLines = [
-    `Document Title: ${file.name}`,
-    `File Type: ${ext} | Sections Detected: ${parsed.sections.length}`,
-    "Section Highlights:",
-    ...parsed.sections.slice(0, 12).map((s) => `- ${s.section}: ${s.text.slice(0, 160).replace(/\s+/g, " ")}`),
-  ];
-  const chunks = [
-    {
-      chunk_id: `${docId}_overview`,
-      doc_id: docId,
-      filename: file.name,
-      section: "Document Overview",
-      parent_text: overviewLines.join("\n"),
-      embedding: null,
-    },
-  ];
-
-  let nextIdx = 1;
-  for (const s of parsed.sections) {
-    const built = chunkSectionText(docId, file.name, s.section, s.text, nextIdx);
-    chunks.push(...built);
-    nextIdx += built.length;
-  }
-
-  const fullContent = parsed.sections.map((s) => `### ${s.section}\n${s.text}`).join("\n\n");
+  const { chunks, fullContent } = buildChunksFromSections(docId, file.name, ext, parsed.sections);
 
   return {
     doc_id: docId,
