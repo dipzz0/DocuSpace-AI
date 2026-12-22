@@ -1,4 +1,4 @@
-# DocuSpace AI — Local Setup
+# DocuSpace AI — Desktop Edition
 
 A self-contained **Dual-Mode Hybrid RAG & Multi-Provider AI Workspace** built with **FastAPI**, **LangGraph**, **Qdrant**, **BGE-Base-v1.5**, **BGE-Reranker-Base**, **DeBERTa-v3**, **Docling + RapidOCR**, **Microsoft Presidio**, and a **React + Vite + Tailwind CSS** UI — paired with a High-DPI Windows Control Panel (`dashboard.py`).
 
@@ -39,7 +39,7 @@ A self-contained **Dual-Mode Hybrid RAG & Multi-Provider AI Workspace** built wi
 ## Folder Structure
 
 ```text
-DocuSpace_AI_Local/
+desktop/
 ├── start_docuspace.bat   # 1-click Windows launcher
 ├── dashboard.py          # High-DPI Tkinter Control Panel
 ├── .env.example          # Environment template (copy to .env)

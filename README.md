@@ -16,7 +16,7 @@
 | Edition | Folder / Entry | Target Environment |
 | :--- | :--- | :--- |
 | **Google Colab (GPU)** | [`DocuSpace_AI_Colab.ipynb`](./DocuSpace_AI_Colab.ipynb) (`/` root) | Free T4 GPU (`Qwen3-8B` 4-bit + `BGE-M3` + `SmolVLM`) |
-| **Local PC Setup (CPU + Cloud APIs)** | [`local/`](./local) | Windows / CPU laptops (`React UI` + `OpenRouter Free` + `ChatGPT`, `Gemini`, `Claude`, `Grok`, etc.) |
+| **Desktop Edition (CPU + Cloud APIs)** | [`desktop/`](./desktop) | Windows Desktop (`React UI` + `OpenRouter Free` + `ChatGPT`, `Gemini`, `Claude`, `Grok`, etc.) |
 
 ---
 
