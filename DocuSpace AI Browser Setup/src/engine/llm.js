@@ -404,7 +404,12 @@ async function streamOpenAICompat({ provider, apiKey, modelId, candidates, messa
 
         const pname = PROVIDER_MAP[provider]?.name || provider;
         if (resp.status === 503 && isHosted) {
-          throw makeHostedError("Built-in AI server key is not configured right now. Please add your own free OpenRouter (or ChatGPT/Gemini/Claude) API key in Settings to continue.");
+          const det503 = await extractErrorDetail(resp);
+          if (det503.toLowerCase().includes("not configured")) {
+            throw makeHostedError("Built-in AI server key is not configured right now. Please add your own free OpenRouter (or ChatGPT/Gemini/Claude) API key in Settings to continue.");
+          }
+          if (idx < modelList.length - 1) break;
+          throw makeHostedError(`Built-in AI models are temporarily busy (${det503}). Please retry shortly or add your own API key in Settings.`);
         }
         if (resp.status === 401 || resp.status === 403) {
           if (isHosted) {
