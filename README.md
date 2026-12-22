@@ -8,6 +8,8 @@
 [![Desktop Edition](https://img.shields.io/badge/Edition-Desktop%20(Windows)-3B82F6)](./DocuSpace%20AI%20Desktop%20Setup/README.md)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/dipzz0/DocuSpace-AI/blob/main/DocuSpace%20AI%20Google%20Colab%20Setup/DocuSpace_AI_Colab.ipynb)
 ![LangGraph](https://img.shields.io/badge/Orchestration-LangGraph-1C3C3C)
+![Multimodal RAG](https://img.shields.io/badge/Multimodal%20RAG-PDF%20%E2%80%A2%20DOCX%20%E2%80%A2%20Vision-0EA5E9)
+![Hybrid Search](https://img.shields.io/badge/Hybrid%20Search-Dense%20%2B%20BM25%20%2B%20RRF-F59E0B)
 ![Providers](https://img.shields.io/badge/AI%20Providers-11%20%2B%20Built--in-8B5CF6)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 
