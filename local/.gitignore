@@ -1,0 +1,11 @@
+.env
+venv/
+runtime/
+models/
+workspace/
+frontend/node_modules/
+frontend/dist/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.log
