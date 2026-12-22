@@ -96,19 +96,9 @@
 
 ## 🌐 Ecosystem Diagram
 
-```mermaid
-%%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart TD
-    Core(["DocuSpace AI — Unified Dual-Mode RAG Platform"])
-
-    Core --> Browser["DocuSpace AI Browser Setup"]
-    Core --> Desktop["DocuSpace AI Desktop Setup"]
-    Core --> Colab["DocuSpace AI Google Colab Setup"]
-
-    Browser --> B_Info["Zero Backend • Vercel Ready • IndexedDB + Transformers.js • Built-in AI + 11 Providers"]
-    Desktop --> D_Info["Windows PC • Control Panel • CPU BGE + Qdrant + Docling • 11 Providers"]
-    Colab --> C_Info["Free T4 GPU • 5-Button Colab Panel • Qwen3-8B 4-bit + BGE-M3 + SmolVLM"]
-```
+<p align="center">
+  <img src="./assets/ecosystem-diagram.svg" alt="DocuSpace AI Multi-Edition Ecosystem" width="900" />
+</p>
 
 ---
 

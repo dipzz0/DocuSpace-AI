@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-label="DocuSpace AI Ecosystem Infographic">
+  <defs>
+    <filter id="cardShadow" x="-12%" y="-12%" width="128%" height="132%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000000" flood-opacity="0.45" />
+    </filter>
+    <filter id="hubShadow" x="-16%" y="-16%" width="136%" height="136%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000000" flood-opacity="0.55" />
+    </filter>
+    <linearGradient id="hubBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#27272a" />
+      <stop offset="100%" stop-color="#18181b" />
+    </linearGradient>
+    <linearGradient id="cardBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#202227" />
+      <stop offset="100%" stop-color="#17191d" />
+    </linearGradient>
+    <!-- Rounded left tab clips -->
+    <clipPath id="card1Clip"><rect x="440" y="42" width="470" height="122" rx="18" /></clipPath>
+    <clipPath id="card2Clip"><rect x="440" y="199" width="470" height="122" rx="18" /></clipPath>
+    <clipPath id="card3Clip"><rect x="440" y="356" width="470" height="122" rx="18" /></clipPath>
+  </defs>
+
+  <!-- Left 3-Segment Colored Ring Arcs around Hub (cx=175, cy=260, outer R=126, inner R=100) -->
+  <!-- Segment 1 (Top-Left: Emerald #10b981, angles 270 deg -> 210 deg) -->
+  <path d="M 175 134 A 126 126 0 0 0 65.88 197 L 88.4 210 A 100 100 0 0 1 175 160 Z" fill="#10b981" />
+  <!-- Segment 2 (Mid-Left: Blue #3b82f6, angles 210 deg -> 150 deg) -->
+  <path d="M 65.88 197 A 126 126 0 0 0 65.88 323 L 88.4 310 A 100 100 0 0 1 88.4 210 Z" fill="#3b82f6" />
+  <!-- Segment 3 (Bottom-Left: Amber #f59e0b, angles 150 deg -> 90 deg) -->
+  <path d="M 65.88 323 A 126 126 0 0 0 175 386 L 175 360 A 100 100 0 0 1 88.4 310 Z" fill="#f59e0b" />
+
+  <!-- Right Thin Orbit Ring (cx=175, cy=260, r=114, top to bottom) -->
+  <path d="M 175 146 A 114 114 0 0 1 175 374" fill="none" stroke="#64748b" stroke-width="2" />
+
+  <!-- Central Hub Circle -->
+  <circle cx="175" cy="260" r="102" fill="url(#hubBg)" stroke="#3f3f46" stroke-width="1.5" filter="url(#hubShadow)" />
+  <text x="175" y="248" text-anchor="middle" fill="#ffffff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.3">DocuSpace AI</text>
+  <text x="175" y="270" text-anchor="middle" fill="#a1a1aa" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600" letter-spacing="1.4">MULTI-EDITION HUB</text>
+  <circle cx="161" cy="291" r="4" fill="#10b981" />
+  <circle cx="175" cy="291" r="4" fill="#3b82f6" />
+  <circle cx="189" cy="291" r="4" fill="#f59e0b" />
+
+  <!-- Connector 1: Top Orbit Dot (246, 171) -> S-Curve -> Node Dot (418, 103) -->
+  <path d="M 246 171 C 296 112, 314 103, 418 103" fill="none" stroke="#64748b" stroke-width="1.8" />
+  <circle cx="246" cy="171" r="5.5" fill="#18181b" stroke="#94a3b8" stroke-width="1.8" />
+  <circle cx="246" cy="171" r="2.2" fill="#10b981" />
+  <circle cx="418" cy="103" r="6" fill="#18181b" stroke="#94a3b8" stroke-width="1.8" />
+  <circle cx="418" cy="103" r="2.5" fill="#10b981" />
+  <!-- Bracket 1 -->
+  <path d="M 456 30 Q 418 30 418 68 L 418 138 Q 418 176 456 176" fill="none" stroke="#64748b" stroke-width="1.6" />
+
+  <!-- Connector 2: Middle Orbit Dot (289, 260) -> Straight -> Node Dot (418, 260) -->
+  <path d="M 289 260 L 418 260" fill="none" stroke="#64748b" stroke-width="1.8" />
+  <circle cx="289" cy="260" r="5.5" fill="#18181b" stroke="#94a3b8" stroke-width="1.8" />
+  <circle cx="289" cy="260" r="2.2" fill="#3b82f6" />
+  <circle cx="418" cy="260" r="6" fill="#18181b" stroke="#94a3b8" stroke-width="1.8" />
+  <circle cx="418" cy="260" r="2.5" fill="#3b82f6" />
+  <!-- Bracket 2 -->
+  <path d="M 456 187 Q 418 187 418 225 L 418 295 Q 418 333 456 333" fill="none" stroke="#64748b" stroke-width="1.6" />
+
+  <!-- Connector 3: Bottom Orbit Dot (246, 349) -> S-Curve -> Node Dot (418, 417) -->
+  <path d="M 246 349 C 296 408, 314 417, 418 417" fill="none" stroke="#64748b" stroke-width="1.8" />
+  <circle cx="246" cy="349" r="5.5" fill="#18181b" stroke="#94a3b8" stroke-width="1.8" />
+  <circle cx="246" cy="349" r="2.2" fill="#f59e0b" />
+  <circle cx="418" cy="417" r="6" fill="#18181b" stroke="#94a3b8" stroke-width="1.8" />
+  <circle cx="418" cy="417" r="2.5" fill="#f59e0b" />
+  <!-- Bracket 3 -->
+  <path d="M 456 344 Q 418 344 418 382 L 418 452 Q 418 490 456 490" fill="none" stroke="#64748b" stroke-width="1.6" />
+
+  <!-- CARD 01: Browser Edition -->
+  <g filter="url(#cardShadow)">
+    <rect x="440" y="42" width="470" height="122" rx="18" fill="url(#cardBg)" stroke="#32363e" stroke-width="1.2" />
+    <g clip-path="url(#card1Clip)">
+      <rect x="440" y="42" width="66" height="122" fill="#10b981" />
+    </g>
+    <text x="473" y="110" text-anchor="middle" fill="#ffffff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="22" font-weight="700">01</text>
+    <text x="670" y="75" text-anchor="middle" fill="#34d399" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="0.8">BROWSER EDITION</text>
+    <text x="670" y="99" text-anchor="middle" fill="#d4d4d8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">Zero Python backend &amp; 1-click Vercel deploy.</text>
+    <text x="670" y="116" text-anchor="middle" fill="#a1a1aa" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">IndexedDB + Transformers.js + PDF.js Hybrid RAG.</text>
+    <text x="670" y="133" text-anchor="middle" fill="#a1a1aa" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">Built-in DocuSpace AI mode + 11 API providers.</text>
+    <!-- Globe / Web Icon -->
+    <g transform="translate(838, 81)" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="22" cy="22" r="18" />
+      <ellipse cx="22" cy="22" rx="8" ry="18" />
+      <line x1="4" y1="22" x2="40" y2="22" />
+      <path d="M7 13h30M7 31h30" opacity="0.65" />
+    </g>
+  </g>
+
+  <!-- CARD 02: Desktop Edition -->
+  <g filter="url(#cardShadow)">
+    <rect x="440" y="199" width="470" height="122" rx="18" fill="url(#cardBg)" stroke="#32363e" stroke-width="1.2" />
+    <g clip-path="url(#card2Clip)">
+      <rect x="440" y="199" width="66" height="122" fill="#3b82f6" />
+    </g>
+    <text x="473" y="267" text-anchor="middle" fill="#ffffff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="22" font-weight="700">02</text>
+    <text x="670" y="232" text-anchor="middle" fill="#60a5fa" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="0.8">DESKTOP EDITION</text>
+    <text x="670" y="256" text-anchor="middle" fill="#d4d4d8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">Windows PC workspace &amp; Tkinter Control Panel.</text>
+    <text x="670" y="273" text-anchor="middle" fill="#a1a1aa" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">CPU BGE-Base + Reranker + Qdrant + Docling OCR.</text>
+    <text x="670" y="290" text-anchor="middle" fill="#a1a1aa" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">OpenRouter :free + 10 direct cloud LLM providers.</text>
+    <!-- Desktop Monitor Icon -->
+    <g transform="translate(838, 239)" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="5" width="36" height="25" rx="3.5" />
+      <line x1="14" y1="37" x2="30" y2="37" />
+      <line x1="22" y1="30" x2="22" y2="37" />
+      <path d="M11 14h12M11 20h20" opacity="0.7" />
+    </g>
+  </g>
+
+  <!-- CARD 03: Google Colab Edition -->
+  <g filter="url(#cardShadow)">
+    <rect x="440" y="356" width="470" height="122" rx="18" fill="url(#cardBg)" stroke="#32363e" stroke-width="1.2" />
+    <g clip-path="url(#card3Clip)">
+      <rect x="440" y="356" width="66" height="122" fill="#f59e0b" />
+    </g>
+    <text x="473" y="424" text-anchor="middle" fill="#ffffff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="22" font-weight="700">03</text>
+    <text x="670" y="389" text-anchor="middle" fill="#fbbf24" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="0.8">GOOGLE COLAB EDITION</text>
+    <text x="670" y="413" text-anchor="middle" fill="#d4d4d8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">Free 16 GB T4 GPU notebook &amp; 5-button dashboard.</text>
+    <text x="670" y="430" text-anchor="middle" fill="#a1a1aa" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">Local Qwen3-8B 4-bit + BGE-M3 + Reranker-v2-M3.</text>
+    <text x="670" y="447" text-anchor="middle" fill="#a1a1aa" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">SmolVLM Vision + Google Drive persistent storage.</text>
+    <!-- GPU / Chip Icon -->
+    <g transform="translate(838, 396)" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="10" y="10" width="24" height="24" rx="3.5" />
+      <rect x="16" y="16" width="12" height="12" rx="1.5" />
+      <path d="M16 4v6M28 4v6M16 34v6M28 34v6M4 16h6M4 28h6M34 16h6M34 28h6" />
+    </g>
+  </g>
+</svg>
