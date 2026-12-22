@@ -153,7 +153,7 @@ export function SettingsDrawer({ open, settings, focusProvider, onClose, onSaved
   const activeModelObj = (activeProvObj?.models || settings?.text_models || []).find((m) => m.id === activeTextModel);
   const activeModelTitle =
     activeTextProvider === "without_api"
-      ? "Without API (Built-in Free AI)"
+      ? "DocuSpace AI"
       : activeTextProvider === "openrouter"
       ? cleanModelTitle(activeModelObj, activeTextModel)
       : activeProvObj?.name || activeTextProvider;
@@ -514,7 +514,7 @@ export function SettingsDrawer({ open, settings, focusProvider, onClose, onSaved
                 <div className="text-[10px] font-mono text-neutral-500 truncate mt-1">{activeTextModel}</div>
               </div>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-white/[0.08] text-neutral-200 border border-white/10 shrink-0">
-                {activeProvObj?.name || activeTextProvider}
+                {activeTextProvider === "without_api" ? "Built-in" : activeProvObj?.name || activeTextProvider}
               </span>
             </div>
 

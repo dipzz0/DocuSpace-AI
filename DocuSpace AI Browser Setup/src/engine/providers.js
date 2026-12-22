@@ -13,7 +13,7 @@ export const CURATED_FREE_TEXT_MODELS = [
 export const PROVIDER_SPECS = [
   {
     id: "without_api",
-    name: "Without API",
+    name: "DocuSpace AI",
     tier: "primary",
     base_url: "https://openrouter.ai/api/v1",
     protocol: "openai",

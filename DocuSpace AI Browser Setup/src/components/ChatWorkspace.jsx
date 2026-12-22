@@ -155,14 +155,14 @@ export function ChatWorkspace({
   const moreProviders = providers.filter((p) => p.tier === "more");
   const activeProviderId = settings?.text_provider || "without_api";
   const activeProviderObj = providers.find((p) => p.id === activeProviderId);
-  const activeProviderName = activeProviderObj?.name || "Without API";
+  const activeProviderName = activeProviderObj?.name || "DocuSpace AI";
 
   const textModels = activeProviderObj?.models || settings?.text_models || [];
   const activeModelId = settings?.text_model || "";
   const activeModelEntry = textModels.find((m) => m.id === activeModelId);
   const activeModelLabel =
     activeProviderId === "without_api"
-      ? "Without API"
+      ? "DocuSpace AI"
       : activeProviderId === "openrouter"
       ? formatModelLabel(activeModelEntry, activeModelId)
       : activeProviderName;
