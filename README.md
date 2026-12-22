@@ -81,7 +81,9 @@
 
 ## ✨ Project Overview
 
-**DocuSpace AI** is an end-to-end, privacy-focused **Dual-Mode AI & Enterprise Document Workspace** engineered to deliver the exact same sleek dark SaaS experience across **three specialized environments** — **Browser**, **Desktop**, and **Google Colab**:
+<p align="justify">
+  <strong>DocuSpace AI</strong> is an end-to-end, privacy-focused <strong>Dual-Mode AI &amp; Enterprise Document Workspace</strong> engineered to deliver the exact same sleek dark SaaS experience across <strong>three specialized environments</strong> — <strong>Browser</strong>, <strong>Desktop</strong>, and <strong>Google Colab</strong>. It unifies free conversational AI and strict document-grounded RAG into one clean interface:
+</p>
 
 - **Dual-Mode Intelligence (`General Chat` + `Chat with files`):** Chat freely with long-turn memory or toggle **`Chat with files`** for strictly document-grounded answers with clickable `[1]` source citations and an interactive Evidence Drawer.
 - **Hybrid Retrieval + Anti-Hallucination Gate:** Pairs dense semantic embeddings with sparse lexical **BM25** using **Reciprocal Rank Fusion (RRF)**, structure-aware whole-document indexing (handling English and Hinglish counting/overview queries), cross-encoder reranking, and safe abstention when evidence is missing.
@@ -110,19 +112,25 @@ flowchart TD
 ## 🚀 Choose Your Edition
 
 ### 🌐 DocuSpace AI — Browser Edition
-A **100% browser-native** edition with zero Python backend required. It runs client-side **Hybrid RAG** using **IndexedDB**, **Transformers.js**, **PDF.js**, **Mammoth**, **SheetJS**, and **JSZip**, includes a built-in **`DocuSpace AI`** mode powered by a zero-secret **Vercel Edge Proxy (`/api/proxy`)**, supports direct multimodal Vision chat on uploaded images, and integrates 11 personal API providers (**OpenRouter `:free`**, **ChatGPT**, **Gemini**, **Claude**, **Grok**, and more).
+<p align="justify">
+  A <strong>100% browser-native</strong> edition with zero Python backend required. It runs client-side <strong>Hybrid RAG</strong> using <strong>IndexedDB</strong>, <strong>Transformers.js</strong>, <strong>PDF.js</strong>, <strong>Mammoth</strong>, <strong>SheetJS</strong>, and <strong>JSZip</strong>, includes a built-in <strong><code>DocuSpace AI</code></strong> mode powered by a zero-secret <strong>Vercel Edge Proxy (<code>/api/proxy</code>)</strong>, supports direct multimodal Vision chat on uploaded images, and integrates 11 personal API providers (<strong>OpenRouter <code>:free</code></strong>, <strong>ChatGPT</strong>, <strong>Gemini</strong>, <strong>Claude</strong>, <strong>Grok</strong>, and more).
+</p>
 
 - **GitHub Folder:** [**`DocuSpace AI Browser Setup/`**](./DocuSpace%20AI%20Browser%20Setup/)
 - **Full Documentation & Vercel Guide:** [**Read Browser Edition README &rarr;**](./DocuSpace%20AI%20Browser%20Setup/README.md)
 
 ### 💻 DocuSpace AI — Desktop Edition
-A **self-contained Windows PC workspace** with a High-DPI Tkinter **Control Panel (`start_docuspace.bat`)** for one-click Launch, Health Check, and Port/Lock recovery. Heavy embedding (`BAAI/bge-base-en-v1.5`), cross-encoder reranking (`BAAI/bge-reranker-base`), prompt injection detection (`DeBERTa-v3`), and OCR (`Docling + RapidOCR`) run locally on CPU while streaming fast answers from OpenRouter `:free` or 10 official cloud APIs.
+<p align="justify">
+  A <strong>self-contained Windows PC workspace</strong> with a High-DPI Tkinter <strong>Control Panel (<code>start_docuspace.bat</code>)</strong> for one-click Launch, Health Check, and Port/Lock recovery. Heavy embedding (<code>BAAI/bge-base-en-v1.5</code>), cross-encoder reranking (<code>BAAI/bge-reranker-base</code>), prompt injection detection (<code>DeBERTa-v3</code>), and OCR (<code>Docling + RapidOCR</code>) run locally on CPU while streaming fast answers from OpenRouter <code>:free</code> or 10 official cloud APIs.
+</p>
 
 - **GitHub Folder:** [**`DocuSpace AI Desktop Setup/`**](./DocuSpace%20AI%20Desktop%20Setup/)
 - **Full Documentation & Windows Setup:** [**Read Desktop Edition README &rarr;**](./DocuSpace%20AI%20Desktop%20Setup/README.md)
 
 ### ☁️ DocuSpace AI — Google Colab Edition
-A **fully local, open-weight T4 GPU workspace** launched directly from a self-contained Jupyter notebook with a 5-button **`ipywidgets` Control Panel**. Runs **Qwen3-8B (4-bit)**, **BGE-M3**, **BGE-Reranker-v2-M3**, and **SmolVLM-500M** inside Google Colab's free 16 GB T4 GPU with Google Drive persistence — zero external API keys required.
+<p align="justify">
+  A <strong>fully local, open-weight T4 GPU workspace</strong> launched directly from a self-contained Jupyter notebook with a 5-button <strong><code>ipywidgets</code> Control Panel</strong>. Runs <strong>Qwen3-8B (4-bit)</strong>, <strong>BGE-M3</strong>, <strong>BGE-Reranker-v2-M3</strong>, and <strong>SmolVLM-500M</strong> inside Google Colab's free 16 GB T4 GPU with Google Drive persistence — zero external API keys required.
+</p>
 
 - **GitHub Folder:** [**`DocuSpace AI Google Colab Setup/`**](./DocuSpace%20AI%20Google%20Colab%20Setup/)
 - **Full Documentation & Colab Notebook:** [**Read Colab Edition README &rarr;**](./DocuSpace%20AI%20Google%20Colab%20Setup/README.md) · [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/dipzz0/DocuSpace-AI/blob/main/DocuSpace%20AI%20Google%20Colab%20Setup/DocuSpace_AI_Colab.ipynb)
