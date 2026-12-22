@@ -202,21 +202,52 @@ async function parseDocx(arrayBuffer, filename) {
     mammoth.convertToHtml({ arrayBuffer: arrayBuffer.slice(0) }),
   ]);
   const text = (rawRes.value || "").trim();
-  const lines = text.split(/\r?\n/);
   const sections = [];
-  let curTitle = "Document";
-  let buf = [];
-  for (const line of lines) {
-    const t = line.trim();
-    if (t.length > 0 && t.length <= 75 && !t.endsWith(".") && /^[A-Z0-9#]/.test(t) && buf.length >= 2) {
-      sections.push({ section: curTitle, text: buf.join("\n").trim() });
-      curTitle = t.replace(/^#+\s*/, "");
-      buf = [];
-    } else if (t) {
-      buf.push(t);
+
+  if (htmlRes.value && typeof DOMParser !== "undefined") {
+    const dom = new DOMParser().parseFromString(htmlRes.value, "text/html");
+    let curTitle = "Document";
+    let buf = [];
+    const blocks = dom.body ? Array.from(dom.body.children) : [];
+    for (const el of blocks) {
+      const tag = el.tagName?.toUpperCase() || "";
+      const txt = (el.textContent || "").trim();
+      if (!txt) continue;
+      const isHeadingTag = /^H[1-6]$/.test(tag);
+      const onlyStrong =
+        tag === "P" &&
+        txt.length <= 90 &&
+        el.children.length === 1 &&
+        el.firstElementChild?.tagName?.toUpperCase() === "STRONG" &&
+        !txt.endsWith(".");
+      if ((isHeadingTag || onlyStrong) && (buf.length > 0 || curTitle === "Document")) {
+        if (buf.length) sections.push({ section: curTitle, text: buf.join("\n").trim() });
+        curTitle = txt.replace(/^#+\s*/, "");
+        buf = [];
+      } else {
+        buf.push(txt);
+      }
     }
+    if (buf.length) sections.push({ section: curTitle, text: buf.join("\n").trim() });
   }
-  if (buf.length) sections.push({ section: curTitle, text: buf.join("\n").trim() });
+
+  if (sections.length <= 1) {
+    sections.length = 0;
+    const lines = text.split(/\r?\n/);
+    let curTitle = "Document";
+    let buf = [];
+    for (const line of lines) {
+      const t = line.trim();
+      if (t.length > 0 && t.length <= 75 && !t.endsWith(".") && /^[A-Z0-9#]/.test(t) && buf.length >= 2) {
+        sections.push({ section: curTitle, text: buf.join("\n").trim() });
+        curTitle = t.replace(/^#+\s*/, "");
+        buf = [];
+      } else if (t) {
+        buf.push(t);
+      }
+    }
+    if (buf.length) sections.push({ section: curTitle, text: buf.join("\n").trim() });
+  }
 
   return {
     preview_kind: "rich_html",

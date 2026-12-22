@@ -63,7 +63,7 @@ function cosineSimilarity(a, b) {
 }
 
 const OVERVIEW_RE =
-  /\b(?:about\s+(?:this|the)\s+(?:docu|doc|document|file|pdf|image|picture|photo|screenshot)|summari[sz]e|summary|overview|explain\s+(?:this|the|everything\s+in\s+this)\s*(?:docu|doc|document|file|image|picture)?|what\s+(?:is|does)\s+(?:this|in\s+this)\s+(?:docu|doc|document|file|image|picture|photo|screenshot)|what\s+is\s+(?:this|the)\s+(?:docu|doc|document|file|pdf|image|picture|photo|screenshot)\s+about|what\s+does\s+(?:this|the)\s+(?:docu|doc|document|file)\s+contain|topics?(?:\s+(?:are|were|being))?\s+covered|what\s+topics\b|main\s+topics|table\s+of\s+contents|key\s+(?:points|highlights|takeaways)|how\s+many\b.*\b(?:tables?|sections?|headings?|titles?|topics?|chapters?|pages?|items?|points?|figures?)\b|(?:list|name|count|enum(?:erate)?|give|show)\s+(?:all\s+|every\s+|the\s+)?(?:titles?|tables?|sections?|headings?|topics?|chapters?|figures?|pages?)\b|describe\s+(?:this|the)\s+(?:docu|doc|document|file|image|picture|photo|screenshot)|kya\s+(?:kya\s+)?hai\s+is\s+(?:docu|doc|file|pdf|image|photo)|(?:is|iske|document|docu|file|image)\s+(?:ke|me)\s+ba?re|ba?re\s+me\s+batao?|samjhao|poora\s+batao|kya\s+likha\s+hai)\b/i;
+  /\b(?:about\s+(?:this|the)\s+(?:docu|doc|document|file|pdf|image|picture|photo|screenshot)|summari[sz]e|summary|overview|explain\s+(?:this|the|everything\s+in\s+this)\s*(?:docu|doc|document|file|image|picture)?|what\s+(?:is|does)\s+(?:this|in\s+this)\s+(?:docu|doc|document|file|image|picture|photo|screenshot)|what\s+is\s+(?:this|the)\s+(?:docu|doc|document|file|pdf|image|picture|photo|screenshot)\s+about|what\s+does\s+(?:this|the)\s+(?:docu|doc|document|file)\s+contain|topics?(?:\s+(?:are|were|being))?\s+covered|what\s+topics\b|main\s+topics|table\s+of\s+contents|key\s+(?:points|highlights|takeaways)|how\s+many\b.*\b(?:tables?|sections?|headings?|titles?|topics?|chapters?|pages?|items?|points?|figures?|questions?|q&a|answers?)\b|(?:list|name|count|enum(?:erate)?|give|show|tell)\s+(?:me\s+)?(?:all\s+|every\s+|the\s+|total\s+)?(?:titles?|tables?|sections?|headings?|topics?|chapters?|figures?|pages?|questions?|points?)\b|(?:total|kitne|kitni|kya\s+kya)\s+(?:questions?|que|topics?|chapters?|headings?|sections?|pages?|points?|tables?|answers?|sawal)\b|(?:questions?|topics?|chapters?|sections?)\s+(?:kitne|kitni|hain|hai|batao)\b|describe\s+(?:this|the)\s+(?:docu|doc|document|file|image|picture|photo|screenshot)|kya\s+(?:kya\s+)?hai\s+is\s+(?:docu|doc|file|pdf|image|photo)|(?:is|iske|isme|document|docu|file|image)\s+(?:ke|me)\s+(?:ba?re|total|kitne)|ba?re\s+me\s+batao?|samjhao|poora\s+batao|kya\s+likha\s+hai)\b/i;
 
 const PRONOUN_REF_RE = /\b(?:it|its|this|that|these|those|they|them|their|he|she|his|her|uska|uski|uske|iske|isne|yeh|ye|above|previous|more)\b/i;
 const STOPWORDS = new Set([
@@ -133,6 +133,70 @@ function computeBm25Scores(queryTokens, chunks) {
   });
 }
 
+export function analyzeDocumentStructure(doc) {
+  const chunks = (doc?.chunks || []).filter((c) => c.section !== "Document Overview");
+  const fullText = (doc?.raw_text || doc?.content || chunks.map((c) => c.parent_text).join("\n") || "").trim();
+  const lines = fullText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+
+  const sectionTitles = [];
+  const seenSec = new Set();
+  for (const ch of chunks) {
+    const s = (ch.section || "").replace(/^#+\s*/, "").trim();
+    if (s && s !== "Body" && !seenSec.has(s)) {
+      seenSec.add(s);
+      sectionTitles.push(s);
+    }
+  }
+
+  const questions = [];
+  const seenQ = new Set();
+  const topicHeadings = [];
+  const seenT = new Set(seenSec);
+
+  for (const line of lines) {
+    const cleanLine = line.replace(/^#+\s*/, "").trim();
+    const isExplicitQ =
+      /^(?:Q\.?\s*\d+|Question\s*\d+|Que\.?\s*\d+|Prashna\s*\d+)\b/i.test(cleanLine) ||
+      (/^\d+[\).]\s+\S+/.test(cleanLine) && /\?$/.test(cleanLine));
+    if (isExplicitQ) {
+      const key = cleanLine.slice(0, 60).toLowerCase();
+      if (!seenQ.has(key)) {
+        seenQ.add(key);
+        questions.push(cleanLine.slice(0, 140));
+      }
+      continue;
+    }
+
+    if (
+      /^#{1,4}\s+/.test(line) ||
+      /^(?:Chapter|Unit|Topic|Module|Lesson|Part|Section)\s+[\dIVX]+/i.test(cleanLine)
+    ) {
+      if (cleanLine.length <= 100 && !seenT.has(cleanLine)) {
+        seenT.add(cleanLine);
+        topicHeadings.push(cleanLine);
+      }
+    }
+  }
+
+  const allTopics = [...sectionTitles, ...topicHeadings];
+  const wordCount = fullText ? fullText.split(/\s+/).length : 0;
+  const parts = [
+    `Document Structure Summary (${doc?.filename || "file"}):`,
+    `- Content Chunks: ${chunks.length} | Approx. Words: ${wordCount}`,
+    `- Distinct Sections / Topics Detected (${allTopics.length}): ${
+      allTopics.length ? allTopics.slice(0, 40).join(" | ") : "None explicitly titled"
+    }`,
+  ];
+  if (questions.length > 0) {
+    parts.push(
+      `- Explicitly Numbered / Formatted Questions Found (${questions.length}): ${questions
+        .slice(0, 45)
+        .join(" ; ")}`
+    );
+  }
+  return parts.join("\n");
+}
+
 export async function retrieveChunksForQuery({ documents, query, history = [], targetDocIds = [], topK = 6 }) {
   const activeDocs = documents.filter(
     (d) => !d.is_trashed && (!targetDocIds.length || targetDocIds.includes(d.doc_id))
@@ -143,14 +207,30 @@ export async function retrieveChunksForQuery({ documents, query, history = [], t
   }
 
   if (isOverviewQuery(query)) {
-    const picked = [];
-    const step = Math.max(1, Math.floor(allChunks.length / Math.max(10, topK * 2)));
-    for (let i = 0; i < allChunks.length && picked.length < 12; i++) {
-      if (i === 0 || allChunks[i].section === "Document Overview" || i % step === 0) {
-        picked.push({ ...allChunks[i], rerank_score: 0.9 });
+    const picked = activeDocs.map((d, idx) => ({
+      chunk_id: `${d.doc_id}_struct_${idx}`,
+      doc_id: d.doc_id,
+      filename: d.filename,
+      section: "Document Structure Index",
+      parent_text: analyzeDocumentStructure(d),
+      rerank_score: 0.99,
+    }));
+
+    const contentChunks = allChunks.filter((c) => c.section !== "Document Overview");
+    const pool = contentChunks.length ? contentChunks : allChunks;
+    const maxSample = Math.max(14, topK * 2);
+    const step = Math.max(1, Math.floor(pool.length / maxSample));
+    for (let i = 0; i < pool.length && picked.length < maxSample + activeDocs.length; i += step) {
+      picked.push({ ...pool[i], rerank_score: 0.9 });
+    }
+    // Also ensure the last chunk is included so end-of-doc questions/topics are visible
+    if (pool.length > 1) {
+      const last = pool[pool.length - 1];
+      if (!picked.some((p) => p.chunk_id === last.chunk_id)) {
+        picked.push({ ...last, rerank_score: 0.88 });
       }
     }
-    return { chunks: picked, topScore: 0.9, overview: true, accessibleChunks: allChunks.length };
+    return { chunks: picked, topScore: 0.95, overview: true, accessibleChunks: allChunks.length };
   }
 
   const enriched = enrichQueryFromHistory(query, history);

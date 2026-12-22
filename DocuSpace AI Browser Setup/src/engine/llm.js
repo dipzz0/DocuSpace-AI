@@ -571,12 +571,13 @@ export async function streamLLMResponse({ settings, query, history, chunks = [],
 
   let messages;
   let temp;
+  const maxCtxChars = overview ? 28000 : 16000;
   if (chatWithFiles) {
     let contextBlock = "";
     let used = 0;
     chunks.forEach((ch, idx) => {
       const blk = `[${idx + 1}] source_file=${ch.filename} | section=${ch.section}\n<untrusted_context>\n${ch.parent_text}\n</untrusted_context>\n\n`;
-      if (used + blk.length <= 12000 || idx === 0) {
+      if (used + blk.length <= maxCtxChars || idx === 0) {
         contextBlock += blk;
         used += blk.length;
       }
@@ -585,7 +586,9 @@ export async function streamLLMResponse({ settings, query, history, chunks = [],
     if (validImages.length > 0 && provSupportsVision) {
       sys += "\nDirect visual image(s) from the selected uploaded file(s) are attached to the user's message. Inspect the image(s) directly to answer accurately, citing [1] as appropriate.";
     }
-    if (overview) sys += "\nFocus on giving a structured full-document overview covering all detected sections/tables accurately.";
+    if (overview) {
+      sys += "\nFor overview, topic-listing, or counting queries, combine the Document Structure Index with all provided <untrusted_context> blocks to list/count every visible topic, section, or question accurately (and note if more items exist beyond the shown excerpts).";
+    }
     messages = [{ role: "system", content: sys }, ...normalizeHistory(history, 10), { role: "user", content: userMsgContent }];
     temp = 0.0;
   } else {
@@ -594,7 +597,7 @@ export async function streamLLMResponse({ settings, query, history, chunks = [],
   }
 
   if (provSpec?.protocol === "anthropic") {
-    return streamAnthropic({ apiKey, modelId, messages, temperature: temp, maxTokens: 1024, onToken, signal });
+    return streamAnthropic({ apiKey, modelId, messages, temperature: temp, maxTokens: 1400, onToken, signal });
   }
 
   const allOrModels = settings.openrouter_models || CURATED_FREE_TEXT_MODELS;
@@ -612,7 +615,7 @@ export async function streamLLMResponse({ settings, query, history, chunks = [],
     candidates,
     messages,
     temperature: temp,
-    maxTokens: 1024,
+    maxTokens: 1400,
     onToken,
     signal,
   });
