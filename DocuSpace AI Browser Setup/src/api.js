@@ -506,21 +506,32 @@ export const api = {
       onStatus?.("Hybrid searching & reranking...");
       const allDocs = await dbStore.listDocuments();
 
-      // Auto-retry Vision analysis on-the-fly for uploaded images that don't have a visual caption yet
+      // Build resized data URLs for selected image files so Vision-capable models can inspect them directly
       const targetIds = payload.target_doc_ids || [];
-      const pendingImages = allDocs.filter(
+      const selectedImages = allDocs.filter(
         (d) =>
           !d.is_trashed &&
           d.preview_kind === "image" &&
-          d.parser_used === "image_blob" &&
           d.raw_buffer &&
           (!targetIds.length || targetIds.includes(d.doc_id))
       );
+
+      const attachedImageUrls = [];
+      for (const imgDoc of selectedImages.slice(0, 2)) {
+        try {
+          const dataUrl = await fileToResizedJpegDataUrl(new Blob([imgDoc.raw_buffer], { type: imgDoc.mime_type || "image/png" }));
+          attachedImageUrls.push({ doc: imgDoc, dataUrl });
+        } catch {
+          // ignore decode failure
+        }
+      }
+
+      // Auto-retry Vision analysis on-the-fly for uploaded images that don't have a visual caption yet
+      const pendingImages = attachedImageUrls.filter(({ doc }) => doc.parser_used === "image_blob");
       if (pendingImages.length > 0) {
         onStatus?.("Analyzing image with Vision AI...");
-        for (const imgDoc of pendingImages) {
+        for (const { doc: imgDoc, dataUrl } of pendingImages) {
           try {
-            const dataUrl = await fileToResizedJpegDataUrl(new Blob([imgDoc.raw_buffer], { type: imgDoc.mime_type || "image/png" }));
             const cap = await describeImageWithVision(st, dataUrl, imgDoc.filename);
             if (cap) {
               const sections = [{ section: "Visual Analysis", text: cap }];
@@ -560,7 +571,8 @@ export const api = {
         return;
       }
 
-      if (!chunks.length || (!overview && topScore < 0.08)) {
+      const directImages = attachedImageUrls.map((x) => x.dataUrl);
+      if (!directImages.length && (!chunks.length || (!overview && topScore < 0.08))) {
         const msg = "I couldn't find relevant information for that question in the selected document(s).";
         onToken?.(msg);
         const trace = { mode: "chat_with_files", blocked: false, faithfulness_status: "abstained_low_relevance", latency_ms: Math.round(performance.now() - t0) };
@@ -572,15 +584,23 @@ export const api = {
         return;
       }
 
-      onStatus?.("Synthesizing grounded answer...");
+      onStatus?.(directImages.length ? "Inspecting image & synthesizing answer..." : "Synthesizing grounded answer...");
+      const effectiveChunks = chunks.length
+        ? chunks
+        : selectedImages
+            .map((d) => d.chunks?.[0])
+            .filter(Boolean)
+            .slice(0, 2);
+
       let rawAns = "";
       await streamLLMResponse({
         settings: st,
         query: safeQuery,
         history: historyTurns,
-        chunks,
+        chunks: effectiveChunks,
         chatWithFiles: true,
         overview,
+        imageUrls: directImages,
         onToken: (tok) => {
           rawAns += tok;
           onToken?.(tok);
@@ -588,8 +608,8 @@ export const api = {
         signal,
       });
 
-      const cleanAns = sanitizeOutput(sanitizeCitations(rawAns, chunks.length), false);
-      const citations = chunks.map((ch, idx) => ({
+      const cleanAns = sanitizeOutput(sanitizeCitations(rawAns, effectiveChunks.length), false);
+      const citations = effectiveChunks.map((ch, idx) => ({
         id: idx + 1,
         chunk_id: ch.chunk_id,
         doc_id: ch.doc_id,

@@ -72,7 +72,7 @@ function chunkSectionText(docId, filename, section, text, startIndex = 0, chunkC
   return chunks;
 }
 
-export async function fileToResizedJpegDataUrl(blob, maxDim = 1280) {
+export async function fileToResizedJpegDataUrl(blob, maxDim = 896) {
   try {
     const bmp = await createImageBitmap(blob);
     const scale = Math.min(1, maxDim / Math.max(bmp.width, bmp.height));
@@ -84,7 +84,7 @@ export async function fileToResizedJpegDataUrl(blob, maxDim = 1280) {
     const ctx = canvas.getContext("2d");
     ctx.drawImage(bmp, 0, 0, w, h);
     bmp.close?.();
-    return canvas.toDataURL("image/jpeg", 0.88);
+    return canvas.toDataURL("image/jpeg", 0.82);
   } catch {
     return await new Promise((resolve, reject) => {
       const url = URL.createObjectURL(blob);
@@ -99,7 +99,7 @@ export async function fileToResizedJpegDataUrl(blob, maxDim = 1280) {
           canvas.height = h;
           canvas.getContext("2d").drawImage(img, 0, 0, w, h);
           URL.revokeObjectURL(url);
-          resolve(canvas.toDataURL("image/jpeg", 0.88));
+          resolve(canvas.toDataURL("image/jpeg", 0.82));
         } catch (err) {
           URL.revokeObjectURL(url);
           reject(err);

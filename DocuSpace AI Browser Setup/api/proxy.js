@@ -92,20 +92,31 @@ export default async function handler(req) {
     forwardHeaders.set("authorization", `Bearer ${hostedKey}`);
   }
 
-  const upstream = await fetch(parsed.toString(), {
-    method: req.method,
-    headers: forwardHeaders,
-    body: req.method === "GET" || req.method === "HEAD" ? undefined : req.body,
-  });
+  try {
+    const bodyBuf = req.method === "GET" || req.method === "HEAD" ? undefined : await req.arrayBuffer();
+    const upstream = await fetch(parsed.toString(), {
+      method: req.method,
+      headers: forwardHeaders,
+      body: bodyBuf && bodyBuf.byteLength > 0 ? bodyBuf : undefined,
+    });
 
-  const respHeaders = new Headers(upstream.headers);
-  respHeaders.set("Access-Control-Allow-Origin", "*");
-  respHeaders.delete("content-encoding");
-  respHeaders.delete("content-length");
+    const respHeaders = new Headers(upstream.headers);
+    respHeaders.set("Access-Control-Allow-Origin", "*");
+    respHeaders.delete("content-encoding");
+    respHeaders.delete("content-length");
 
-  return new Response(upstream.body, {
-    status: upstream.status,
-    statusText: upstream.statusText,
-    headers: respHeaders,
-  });
+    return new Response(upstream.body, {
+      status: upstream.status,
+      statusText: upstream.statusText,
+      headers: respHeaders,
+    });
+  } catch (err) {
+    return new Response(
+      JSON.stringify({ error: { message: err?.message || "Upstream proxy fetch failed" } }),
+      {
+        status: 502,
+        headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" },
+      }
+    );
+  }
 }

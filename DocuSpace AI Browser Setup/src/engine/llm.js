@@ -369,11 +369,14 @@ async function streamOpenAICompat({ provider, apiKey, modelId, candidates, messa
   const isOpenRouter = provider === "openrouter" || isHosted;
   const modelList = isOpenRouter ? candidates : [modelId];
   const approxP = estimateTokens(messages);
+  const hasVisionInput = messages.some(
+    (m) => Array.isArray(m.content) && m.content.some((p) => p?.type === "image_url")
+  );
 
   for (let idx = 0; idx < modelList.length; idx++) {
     const mid = modelList[idx];
     if (isOpenRouter) assertStrictlyFreeModel(mid);
-    let disableReasoning = isOpenRouter;
+    let disableReasoning = isOpenRouter && !hasVisionInput;
     let includeUsage = !["perplexity", "minimax", "glm"].includes(provider);
     let useMaxCompletion = /^(o1|o3|o4)/.test(mid);
     let omitTemp = useMaxCompletion;
@@ -544,10 +547,22 @@ async function streamOpenAICompat({ provider, apiKey, modelId, candidates, messa
   throw new Error("Free models are temporarily rate-limited right now. Try another provider or retry shortly.");
 }
 
-export async function streamLLMResponse({ settings, query, history, chunks = [], chatWithFiles = false, overview = false, onToken, signal }) {
+export async function streamLLMResponse({ settings, query, history, chunks = [], chatWithFiles = false, overview = false, imageUrls = [], onToken, signal }) {
   const provider = settings.text_provider || "without_api";
   const modelId = settings.text_model || DEFAULT_FREE_TEXT_MODEL;
   const apiKey = (settings.keys?.[provider] || "").trim();
+
+  const validImages = Array.isArray(imageUrls) ? imageUrls.filter(Boolean).slice(0, 2) : [];
+  const provSpec = PROVIDER_MAP[provider];
+  const provSupportsVision =
+    provider === "without_api" ||
+    provider === "openrouter" ||
+    Boolean(provSpec?.models?.some((m) => m.supports_vision));
+
+  const userMsgContent =
+    validImages.length > 0 && provSupportsVision
+      ? [{ type: "text", text: query }, ...validImages.map((url) => ({ type: "image_url", image_url: { url } }))]
+      : query;
 
   let messages;
   let temp;
@@ -562,24 +577,33 @@ export async function streamLLMResponse({ settings, query, history, chunks = [],
       }
     });
     let sys = `${RAG_SYSTEM_PROMPT}\n\nDOCUMENTS CONTEXT:\n${contextBlock}`;
+    if (validImages.length > 0 && provSupportsVision) {
+      sys += "\nDirect visual image(s) from the selected uploaded file(s) are attached to the user's message. Inspect the image(s) directly to answer accurately, citing [1] as appropriate.";
+    }
     if (overview) sys += "\nFocus on giving a structured full-document overview covering all detected sections/tables accurately.";
-    messages = [{ role: "system", content: sys }, ...normalizeHistory(history, 10), { role: "user", content: query }];
+    messages = [{ role: "system", content: sys }, ...normalizeHistory(history, 10), { role: "user", content: userMsgContent }];
     temp = 0.0;
   } else {
-    messages = [{ role: "system", content: NORMAL_SYSTEM_PROMPT }, ...normalizeHistory(history, 24), { role: "user", content: query }];
+    messages = [{ role: "system", content: NORMAL_SYSTEM_PROMPT }, ...normalizeHistory(history, 24), { role: "user", content: userMsgContent }];
     temp = 0.6;
   }
 
-  if (PROVIDER_MAP[provider]?.protocol === "anthropic") {
+  if (provSpec?.protocol === "anthropic") {
     return streamAnthropic({ apiKey, modelId, messages, temperature: temp, maxTokens: 1024, onToken, signal });
   }
 
-  const orPool = (settings.openrouter_models || CURATED_FREE_TEXT_MODELS).map((m) => m.id).filter((id) => id.endsWith(":free"));
-  const candidates = [modelId, ...orPool.filter((id) => id !== modelId)].slice(0, 6);
+  const allOrModels = settings.openrouter_models || CURATED_FREE_TEXT_MODELS;
+  const orPool =
+    validImages.length > 0
+      ? ["google/gemma-4-31b-it:free", "google/gemma-4-26b-a4b-it:free", "nvidia/nemotron-3.5-super-vl:free", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", ...allOrModels.filter((m) => m.supports_vision).map((m) => m.id)]
+          .filter((id, i, arr) => id.endsWith(":free") && arr.indexOf(id) === i)
+      : allOrModels.map((m) => m.id).filter((id) => id.endsWith(":free"));
+  const primaryCandidate = validImages.length > 0 && (provider === "without_api" || provider === "openrouter") && !orPool.includes(modelId) ? orPool[0] : modelId;
+  const candidates = [primaryCandidate, ...orPool.filter((id) => id !== primaryCandidate)].slice(0, 6);
   return streamOpenAICompat({
     provider,
     apiKey,
-    modelId,
+    modelId: primaryCandidate,
     candidates,
     messages,
     temperature: temp,
@@ -589,13 +613,20 @@ export async function streamLLMResponse({ settings, query, history, chunks = [],
   });
 }
 
+function extractCompletionContent(choice) {
+  const raw = choice?.message?.content;
+  if (typeof raw === "string") return raw;
+  if (Array.isArray(raw)) {
+    return raw.map((p) => (typeof p === "string" ? p : p?.text || "")).join("\n");
+  }
+  return "";
+}
+
 export async function describeImageWithVision(settings, dataUrl, label = "image") {
   const keys = settings.keys || {};
   const textProv = settings.text_provider || "without_api";
   let vProv = settings.vision_provider || textProv;
 
-  // Resolve a working vision provider:
-  // 1) If active chat provider is built-in DocuSpace AI, use built-in Vision unless user explicitly set another configured vision key.
   if (textProv === "without_api") {
     if (!(vProv !== "without_api" && keys[vProv])) vProv = "without_api";
   } else if (vProv !== "without_api" && !keys[vProv]) {
@@ -613,61 +644,71 @@ export async function describeImageWithVision(settings, dataUrl, label = "image"
   const isOrPool = vProv === "without_api" || vProv === "openrouter";
   if (!isOrPool && !vKey) return "";
 
-  const orVisionPool = (settings.openrouter_models || CURATED_FREE_TEXT_MODELS)
-    .filter((m) => m.supports_vision && String(m.id || "").endsWith(":free"))
-    .map((m) => m.id);
-  for (const fallbackId of ["google/gemma-4-31b-it:free", "google/gemma-4-26b-a4b-it:free", "nvidia/nemotron-3.5-super-vl:free", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"]) {
-    if (!orVisionPool.includes(fallbackId)) orVisionPool.push(fallbackId);
+  const orVisionPool = ["google/gemma-4-31b-it:free", "google/gemma-4-26b-a4b-it:free", "nvidia/nemotron-3.5-super-vl:free", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"];
+  for (const m of settings.openrouter_models || CURATED_FREE_TEXT_MODELS) {
+    if (m.supports_vision && String(m.id || "").endsWith(":free") && !orVisionPool.includes(m.id)) {
+      orVisionPool.push(m.id);
+    }
   }
 
   const provVisionModels = (PROVIDER_MAP[vProv]?.models || []).filter((m) => m.supports_vision).map((m) => m.id);
-  let vModel = settings.vision_model || settings.text_model || DEFAULT_FREE_TEXT_MODEL;
-  if (isOrPool && !orVisionPool.includes(vModel)) {
-    vModel = orVisionPool[0] || "google/gemma-4-31b-it:free";
-  } else if (!isOrPool && !provVisionModels.includes(vModel)) {
+  let vModel = isOrPool ? orVisionPool[0] : settings.vision_model || provVisionModels[0] || settings.text_model;
+  if (!isOrPool && !provVisionModels.includes(vModel)) {
     vModel = provVisionModels[0] || vModel;
   }
 
-  const candidates = isOrPool ? [vModel, ...orVisionPool.filter((id) => id !== vModel)].slice(0, 6) : [vModel];
+  const candidates = isOrPool ? orVisionPool.slice(0, 6) : [vModel];
 
   const messages = [
     {
       role: "user",
       content: [
-        { type: "text", text: `Describe this image (${label}) thoroughly and factually: transcribe visible headings, text, objects, people, colors, numbers, tables, charts, or UI elements.` },
+        { type: "text", text: `Describe this image (${label}) thoroughly and factually: transcribe visible headings, text, objects, people, attire, colors, numbers, tables, charts, or UI elements.` },
         { type: "image_url", image_url: { url: dataUrl } },
       ],
     },
   ];
 
   try {
-    let out = "";
     if (PROVIDER_MAP[vProv]?.protocol === "anthropic") {
+      let out = "";
       await streamAnthropic({
         apiKey: vKey,
         modelId: vModel,
         messages,
         temperature: 0.1,
-        maxTokens: 800,
+        maxTokens: 900,
         onToken: (t) => {
           out += t;
         },
       });
-    } else {
-      await streamOpenAICompat({
-        provider: vProv,
-        apiKey: vKey,
-        modelId: vModel,
-        candidates,
-        messages,
-        temperature: 0.1,
-        maxTokens: 800,
-        onToken: (t) => {
-          out += t;
-        },
-      });
+      return stripThinkAndEmoji(out);
     }
-    return stripThinkAndEmoji(out);
+
+    for (const mid of candidates) {
+      if (isOrPool) assertStrictlyFreeModel(mid);
+      try {
+        const resp = await providerFetch(vProv, "/chat/completions", {
+          method: "POST",
+          headers: buildProviderHeaders(vProv, vKey),
+          body: JSON.stringify({
+            model: mid,
+            messages,
+            temperature: 0.1,
+            max_tokens: 900,
+            stream: false,
+          }),
+        });
+        if (!resp.ok) continue;
+        const json = await resp.json();
+        const rawText = extractCompletionContent(json?.choices?.[0]);
+        const clean = stripThinkAndEmoji(rawText);
+        if (clean) return clean;
+      } catch {
+        // try next multimodal model candidate
+      }
+    }
+    return "";
   } catch {
     return "";
   }
