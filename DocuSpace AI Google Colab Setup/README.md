@@ -1,7 +1,8 @@
-# DocuSpace AI
+# DocuSpace AI — Google Colab Edition
 
 **A Dual-Mode, Multimodal Enterprise RAG & Document Workspace** built with **LangGraph**, **Qdrant**, **BGE-M3**, **BGE-Reranker-v2-M3**, **SmolVLM-500M**, **DeBERTa-v3**, and **Qwen3-8B (4-bit)** — wrapped in a minimalist dark SaaS interface and a one-click Google Colab Control Panel.
 
+[![Back to Hub](https://img.shields.io/badge/%E2%86%90%20DocuSpace%20AI%20Hub-All%20Editions-10b981)](../README.md)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/dipzz0/DocuSpace-AI/blob/main/DocuSpace%20AI%20Google%20Colab%20Setup/DocuSpace_AI_Colab.ipynb)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white)
