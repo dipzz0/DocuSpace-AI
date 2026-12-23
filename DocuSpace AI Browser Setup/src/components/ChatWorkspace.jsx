@@ -268,7 +268,10 @@ export function ChatWorkspace({
               <path d="M4 6h16M4 12h16M4 18h16" />
             </svg>
           </button>
-          <span className="font-semibold text-[15px] tracking-tight text-white">DocuSpace AI</span>
+          <div className="flex items-center gap-2">
+            <img src="/logo.png" alt="DocuSpace AI" className="w-7 h-7 rounded-lg object-cover shrink-0" />
+            <span className="font-semibold text-[15px] tracking-tight text-white">DocuSpace AI</span>
+          </div>
         </div>
 
         <div className="flex items-center gap-2">
