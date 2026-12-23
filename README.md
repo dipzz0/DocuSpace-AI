@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./assets/docuspace-logo.jpg" alt="DocuSpace AI Logo" width="165" />
+<img src="./assets/docuspace-logo.jpg" alt="DocuSpace AI Logo" width="185" />
 
 # DocuSpace AI
 
