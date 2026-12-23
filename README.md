@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./assets/docuspace-ai-banner.svg" alt="DocuSpace AI - Advanced RAG for Smarter Document Intelligence" width="100%" />
+</p>
+
 <div align="center">
 
 # DocuSpace AI
